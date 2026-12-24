@@ -3,24 +3,24 @@ import React from "react";
 const COMPONENT_NAMES = {
   pc: "Contador de programa",
   instructionMemory: "Memoria de instrucciones",
-  fields: "Campos de instrucciÃ³n",
+  fields: "Campos de instrucción",
   registerFile: "Banco de registros",
   control: "Unidad de control",
   aluControl: "Control de la ALU",
   mux2: "Multiplexor de dos entradas",
   adder: "Sumador",
-  signExtend: "ExtensiÃ³n de signo",
+  signExtend: "Extensión de signo",
   shiftLeft2: "Desplazador de dos bits",
-  alu: "Unidad aritmÃ©tico-lÃ³gica",
+  alu: "Unidad aritmético-lógica",
   branchAnd: "Compuerta AND de rama",
   jumpTarget: "Formador de destino de salto",
   dataMemory: "Memoria de datos",
   constant: "Constante",
-  logicGate: "Compuerta lÃ³gica",
+  logicGate: "Compuerta lógica",
   busSplit: "Separador de bus",
-  busJoin: "UniÃ³n de bus",
+  busJoin: "Unión de bus",
   busSplitter: "Separador de bus",
-  busJoiner: "UniÃ³n de bus",
+  busJoiner: "Unión de bus",
 };
 
 const GATE_NAMES = {
@@ -65,7 +65,7 @@ function SymbolDrawing({ type, icon, gate }) {
     case "instructionMemory":
       return <><rect x="23" y="9" width="58" height="54" rx="4" /><path d="M4 22H23M81 50H96M35 24H69M35 35H69M35 46H69" /><text x="52" y="18" textAnchor="middle" className="component-symbol__tiny">ROM</text><path d="M28 19V53M76 19V53" /></>;
     case "fields":
-      return <><rect x="19" y="12" width="62" height="48" rx="3" /><path d="M19 24H81M19 36H81M19 48H81M4 36H19M81 36H96" /><text x="50" y="21" textAnchor="middle" className="component-symbol__tiny">OP</text><text x="50" y="33" textAnchor="middle" className="component-symbol__tiny">RS Â· RT</text><text x="50" y="45" textAnchor="middle" className="component-symbol__tiny">RD Â· FUNCT</text><text x="50" y="57" textAnchor="middle" className="component-symbol__tiny">INM Â· J</text></>;
+      return <><rect x="19" y="12" width="62" height="48" rx="3" /><path d="M19 24H81M19 36H81M19 48H81M4 36H19M81 36H96" /><text x="50" y="21" textAnchor="middle" className="component-symbol__tiny">OP</text><text x="50" y="33" textAnchor="middle" className="component-symbol__tiny">RS · RT</text><text x="50" y="45" textAnchor="middle" className="component-symbol__tiny">RD · FUNCT</text><text x="50" y="57" textAnchor="middle" className="component-symbol__tiny">INM · J</text></>;
     case "registerFile":
       return <><rect x="24" y="8" width="56" height="56" rx="3" /><path d="M4 20H24M4 32H24M4 44H24M4 56H24M80 24H96M80 48H96" /><path d="M34 16H70M34 28H70M34 40H70M34 52H70" /><text x="52" y="25" textAnchor="middle" className="component-symbol__tiny">rs</text><text x="52" y="37" textAnchor="middle" className="component-symbol__tiny">rt</text><text x="52" y="49" textAnchor="middle" className="component-symbol__tiny">rd</text><path d="M9 54 13 58 18 51" /></>;
     case "control":
@@ -79,9 +79,9 @@ function SymbolDrawing({ type, icon, gate }) {
     case "signExtend":
       return <><path d="M16 15H45L84 27V45L45 57H16Z" /><path d="M4 25H16M4 47H16M84 36H96" /><text x="34" y="39" textAnchor="middle" className="component-symbol__text">16</text><text x="64" y="39" textAnchor="middle" className="component-symbol__text">32</text><path d="M48 21V51" strokeDasharray="3 3" /></>;
     case "shiftLeft2":
-      return <><rect x="23" y="11" width="58" height="50" rx="4" /><path d="M4 36H23M81 36H96" /><text x="52" y="34" textAnchor="middle" className="component-symbol__text">&lt;&lt; 2</text><text x="52" y="47" textAnchor="middle" className="component-symbol__tiny">alineaciÃ³n</text></>;
+      return <><rect x="23" y="11" width="58" height="50" rx="4" /><path d="M4 36H23M81 36H96" /><text x="52" y="34" textAnchor="middle" className="component-symbol__text">&lt;&lt; 2</text><text x="52" y="47" textAnchor="middle" className="component-symbol__tiny">alineación</text></>;
     case "alu":
-      return <><path d="M24 9H76L68 28Q78 36 68 44L76 63H24L32 44Q22 36 32 28Z" /><path d="M4 22H29M4 50H29M76 36H96" /><text x="50" y="34" textAnchor="middle" className="component-symbol__text">ALU</text><text x="50" y="47" textAnchor="middle" className="component-symbol__tiny">A Â· B Â· F</text></>;
+      return <><path d="M24 9H76L68 28Q78 36 68 44L76 63H24L32 44Q22 36 32 28Z" /><path d="M4 22H29M4 50H29M76 36H96" /><text x="50" y="34" textAnchor="middle" className="component-symbol__text">ALU</text><text x="50" y="47" textAnchor="middle" className="component-symbol__tiny">A · B · F</text></>;
     case "branchAnd":
       return <><path d="M29 12H47A24 24 0 0 1 47 60H29Z" /><path d="M4 25H29M4 47H29M71 36H96" /><text x="48" y="40" textAnchor="middle" className="component-symbol__tiny">AND</text></>;
     case "jumpTarget":

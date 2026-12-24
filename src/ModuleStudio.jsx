@@ -15,11 +15,11 @@ const RESERVED_SIGNAL_IDS = new Set([
 ]);
 
 const TYPE_LABELS = {
-  logicGate: "Compuerta lÃ³gica",
+  logicGate: "Compuerta lógica",
   busSplitter: "Divisor de bus",
   busJoiner: "Reunidor de bus",
-  moduleInput: "Entrada del mÃ³dulo",
-  moduleOutput: "Salida del mÃ³dulo",
+  moduleInput: "Entrada del módulo",
+  moduleOutput: "Salida del módulo",
 };
 
 function cloneDefinition(definition, newId) {
@@ -146,7 +146,7 @@ function ModuleNode({ node, moduleDefinitions, selected, pending, wires, onSelec
       >
         <ComponentSymbol type={node.type} icon={String(icon || typeLabel)} gateType={operation} config={node.config} size={38} className="module-editor-symbol" />
         <span><b>{node.name}</b><small>{typeLabel}</small></span>
-        <button type="button" className="module-editor-node-delete" aria-label={"Retirar " + node.name} title="Retirar nodo" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onDelete(node.id); }}>Ã—</button>
+        <button type="button" className="module-editor-node-delete" aria-label={"Retirar " + node.name} title="Retirar nodo" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onDelete(node.id); }}>×</button>
       </header>
       <div className="module-editor-node-ports">
         <div className="module-editor-port-column">
@@ -156,7 +156,7 @@ function ModuleNode({ node, moduleDefinitions, selected, pending, wires, onSelec
               className={"module-editor-port is-input" + (connectedInput(port.id) ? " is-connected" : "")}
               key={port.id}
               aria-label={"Entrada " + port.label + ", " + port.width + " bits" + (connectedInput(port.id) ? ", conectada" : ", sin conectar")}
-              title={port.label + " Â· " + port.width + " bits"}
+              title={port.label + " · " + port.width + " bits"}
               onClick={(event) => { event.stopPropagation(); onPort(node, port, "inputs"); }}
             >
               <i />
@@ -172,7 +172,7 @@ function ModuleNode({ node, moduleDefinitions, selected, pending, wires, onSelec
               className={"module-editor-port is-output" + (outputActive(port.id) ? " is-pending" : "")}
               key={port.id}
               aria-label={"Salida " + port.label + ", " + port.width + " bits"}
-              title={port.label + " Â· " + port.width + " bits"}
+              title={port.label + " · " + port.width + " bits"}
               onClick={(event) => { event.stopPropagation(); onPort(node, port, "outputs"); }}
             >
               <small>{port.width}b</small>
@@ -187,16 +187,16 @@ function ModuleNode({ node, moduleDefinitions, selected, pending, wires, onSelec
 }
 
 function InterfacePortEditor({ direction, ports, onAdd, onChange, onDelete }) {
-  const title = direction === "input" ? "Entradas del mÃ³dulo" : "Salidas del mÃ³dulo";
+  const title = direction === "input" ? "Entradas del módulo" : "Salidas del módulo";
   return (
     <section className="module-studio-section">
       <div className="module-studio-section-heading">
         <div><span className="eyebrow">INTERFAZ</span><h3>{title}</h3></div>
-        <button type="button" className="module-studio-small-button" onClick={onAdd}>ï¼‹ AÃ±adir</button>
+        <button type="button" className="module-studio-small-button" onClick={onAdd}>＋ Añadir</button>
       </div>
-      <p className="module-studio-help">Identificador Ãºnico y ancho entre 1 y 32 bits.</p>
+      <p className="module-studio-help">Identificador único y ancho entre 1 y 32 bits.</p>
       <div className="module-port-list">
-        {ports.length === 0 && <p className="module-studio-empty">AÃºn no hay puertos.</p>}
+        {ports.length === 0 && <p className="module-studio-empty">Aún no hay puertos.</p>}
         {ports.map((port, index) => (
           <fieldset className="module-port-editor" key={port._key || direction + "-" + index}>
             <legend>{direction === "input" ? "IN" : "OUT"} {index + 1}</legend>
@@ -212,7 +212,7 @@ function InterfacePortEditor({ direction, ports, onAdd, onChange, onDelete }) {
               Bits
               <input type="number" min="1" max="32" step="1" value={port.width} onChange={(event) => onChange(index, "width", Number(event.target.value))} aria-label={title + " " + (index + 1) + " bits"} />
             </label>
-            <button type="button" className="module-studio-icon-button" aria-label={"Eliminar puerto " + (port.label || port.id)} onClick={() => onDelete(index)}>Ã—</button>
+            <button type="button" className="module-studio-icon-button" aria-label={"Eliminar puerto " + (port.label || port.id)} onClick={() => onDelete(index)}>×</button>
           </fieldset>
         ))}
       </div>
@@ -246,17 +246,17 @@ function SegmentEditor({ node, onChange }) {
         Ancho total del bus
         <input type="number" min="1" max="32" step="1" value={node.config?.width ?? 32} onChange={(event) => onChange({ ...node.config, width: Number(event.target.value) })} />
       </label>
-      <div className="module-segment-heading"><b>Segmentos Â· orden LSB â†’ MSB</b><button type="button" className="module-studio-small-button" onClick={addSegment}>ï¼‹ Segmento</button></div>
+      <div className="module-segment-heading"><b>Segmentos · orden LSB → MSB</b><button type="button" className="module-studio-small-button" onClick={addSegment}>＋ Segmento</button></div>
       {segments.map((segment, index) => (
         <div className="module-segment-editor" key={segment.id + "-" + index}>
-          <span className="module-segment-order" title={"PosiciÃ³n " + (index + 1)}>{index}</span>
+          <span className="module-segment-order" title={"Posición " + (index + 1)}>{index}</span>
           <label>Id<input value={segment.id} onChange={(event) => updateSegment(index, "id", slugId(event.target.value))} /></label>
           <label>Etiqueta<input value={segment.label || ""} onChange={(event) => updateSegment(index, "label", event.target.value)} /></label>
           <label>Bits<input type="number" min="1" max="32" step="1" value={segment.width} onChange={(event) => updateSegment(index, "width", Number(event.target.value))} /></label>
           <div className="module-segment-actions">
-            <button type="button" disabled={index === 0} aria-label={"Mover " + segment.label + " hacia LSB"} onClick={() => moveSegment(index, -1)}>â†‘</button>
-            <button type="button" disabled={index === segments.length - 1} aria-label={"Mover " + segment.label + " hacia MSB"} onClick={() => moveSegment(index, 1)}>â†“</button>
-            <button type="button" aria-label={"Eliminar segmento " + segment.label} onClick={() => deleteSegment(index)}>Ã—</button>
+            <button type="button" disabled={index === 0} aria-label={"Mover " + segment.label + " hacia LSB"} onClick={() => moveSegment(index, -1)}>↑</button>
+            <button type="button" disabled={index === segments.length - 1} aria-label={"Mover " + segment.label + " hacia MSB"} onClick={() => moveSegment(index, 1)}>↓</button>
+            <button type="button" aria-label={"Eliminar segmento " + segment.label} onClick={() => deleteSegment(index)}>×</button>
           </div>
         </div>
       ))}
@@ -280,7 +280,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
   const [selectedNodeId, setSelectedNodeId] = useState(working.nodes[0]?.id || null);
   const [selectedWireId, setSelectedWireId] = useState(null);
   const [pending, setPending] = useState(null);
-  const [message, setMessage] = useState("AÃ±ade una interfaz, coloca nodos y conecta todos sus puertos.");
+  const [message, setMessage] = useState("Añade una interfaz, coloca nodos y conecta todos sus puertos.");
   const dragRef = useRef(null);
   const candidate = useMemo(() => ({
     ...working,
@@ -305,7 +305,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
       const boundaryType = direction === "input" ? "moduleInput" : "moduleOutput";
       if (node.type !== boundaryType || node.config?.portId !== oldPort.id) return node;
       const nextPort = nextPorts[index];
-      return { ...node, name: (direction === "input" ? "Entrada Â· " : "Salida Â· ") + (nextPort.label || nextPort.id), config: { ...node.config, portId: nextPort.id, width: Number(nextPort.width), label: nextPort.label || nextPort.id } };
+      return { ...node, name: (direction === "input" ? "Entrada · " : "Salida · ") + (nextPort.label || nextPort.id), config: { ...node.config, portId: nextPort.id, width: Number(nextPort.width), label: nextPort.label || nextPort.id } };
     });
     updateWorking({ [listKey]: nextPorts, nodes: updatedNodes });
   };
@@ -339,25 +339,25 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
     setWorking((current) => ({ ...current, nodes: [...current.nodes, node] }));
     setSelectedNodeId(node.id);
     setSelectedWireId(null);
-    setMessage(node.name + " aÃ±adido al Ã¡rea de diseÃ±o.");
+    setMessage(node.name + " añadido al área de diseño.");
   };
 
   const addBoundary = (direction, port) => {
     const type = direction === "input" ? "moduleInput" : "moduleOutput";
     const exists = working.nodes.some((node) => node.type === type && node.config?.portId === port.id);
     if (exists) {
-      setMessage("Ya existe un nodo de frontera para Â«" + (port.label || port.id) + "Â».");
+      setMessage("Ya existe un nodo de frontera para «" + (port.label || port.id) + "».");
       return;
     }
     const boundaryCount = working.nodes.filter((node) => node.type === type).length;
     const x = direction === "input" ? 35 : 955;
     const y = 45 + boundaryCount * 110;
-    const name = (direction === "input" ? "Entrada Â· " : "Salida Â· ") + (port.label || port.id);
+    const name = (direction === "input" ? "Entrada · " : "Salida · ") + (port.label || port.id);
     const node = uniqueNode(type, x, y, { name, config: { portId: port.id, width: Number(port.width), label: port.label || port.id } }, working.nodes);
     setWorking((current) => ({ ...current, nodes: [...current.nodes, node] }));
     setSelectedNodeId(node.id);
     setSelectedWireId(null);
-    setMessage(name + " aÃ±adido al Ã¡rea de diseÃ±o.");
+    setMessage(name + " añadido al área de diseño.");
   };
 
   const moveNode = (mode, eventOrId, nodeOrDx, maybeDy) => {
@@ -408,7 +408,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
     const source = working.nodes.find((item) => item.id === pending.nodeId);
     if (!source) {
       setPending(null);
-      setMessage("El origen ya no estÃ¡ en el Ã¡rea de diseÃ±o.");
+      setMessage("El origen ya no está en el área de diseño.");
       return;
     }
     const targetWidth = getPortWidth(node, port.id, "inputs", definitions);
@@ -421,7 +421,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
       return;
     }
     if (working.wires.some((wire) => wire.to === node.id && wire.toPort === port.id)) {
-      setMessage("Esta entrada ya tiene una fuente. Retira primero su conexiÃ³n actual.");
+      setMessage("Esta entrada ya tiene una fuente. Retira primero su conexión actual.");
       return;
     }
     const wire = uniqueWire(source.id, pending.portId, node.id, port.id, working.wires);
@@ -443,7 +443,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
   const deleteWire = (id) => {
     setWorking((current) => ({ ...current, wires: current.wires.filter((wire) => wire.id !== id) }));
     setSelectedWireId(null);
-    setMessage("ConexiÃ³n retirada.");
+    setMessage("Conexión retirada.");
   };
 
   const updateGateOperation = (node, operation) => {
@@ -458,8 +458,8 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
     const ports = isInput ? working.inputs : working.outputs;
     const port = ports.find((item) => item.id === portId);
     if (!port) return;
-    updateNode(node.id, { name: (isInput ? "Entrada Â· " : "Salida Â· ") + (port.label || port.id), config: { ...node.config, portId, width: Number(port.width), label: port.label || port.id } });
-    setMessage("Nodo asociado a Â«" + (port.label || port.id) + "Â».");
+    updateNode(node.id, { name: (isInput ? "Entrada · " : "Salida · ") + (port.label || port.id), config: { ...node.config, portId, width: Number(port.width), label: port.label || port.id } });
+    setMessage("Nodo asociado a «" + (port.label || port.id) + "».");
   };
 
   const updateBusConfig = (node, config) => updateNodeConfig(node, config);
@@ -477,11 +477,11 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
 
   const save = () => {
     if (!validation.valid) {
-      setMessage(validation.error || "No se puede guardar todavÃ­a; revisa la definiciÃ³n del mÃ³dulo.");
+      setMessage(validation.error || "No se puede guardar todavía; revisa la definición del módulo.");
       return;
     }
     onSave?.(candidate);
-    setMessage("DefiniciÃ³n validada y enviada para guardar.");
+    setMessage("Definición validada y enviada para guardar.");
   };
 
   const renderSelected = () => {
@@ -492,15 +492,15 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
       const targetSpec = target && getEditablePortSpecs(target, definitions).inputs.find((port) => port.id === selectedWire.toPort);
       return (
         <section className="module-studio-section module-studio-selection">
-          <span className="eyebrow">CONEXIÃ“N SELECCIONADA</span>
-          <h3>{(source?.name || selectedWire.from) + " â†’ " + (target?.name || selectedWire.to)}</h3>
-          <p>{(sourceSpec?.label || selectedWire.fromPort) + " conecta con " + (targetSpec?.label || selectedWire.toPort) + " Â· " + getPortWidth(source, selectedWire.fromPort, "outputs", definitions) + " bits."}</p>
-          <button type="button" className="module-studio-danger" onClick={() => deleteWire(selectedWire.id)}>Retirar conexiÃ³n</button>
+          <span className="eyebrow">CONEXIÓN SELECCIONADA</span>
+          <h3>{(source?.name || selectedWire.from) + " → " + (target?.name || selectedWire.to)}</h3>
+          <p>{(sourceSpec?.label || selectedWire.fromPort) + " conecta con " + (targetSpec?.label || selectedWire.toPort) + " · " + getPortWidth(source, selectedWire.fromPort, "outputs", definitions) + " bits."}</p>
+          <button type="button" className="module-studio-danger" onClick={() => deleteWire(selectedWire.id)}>Retirar conexión</button>
         </section>
       );
     }
     if (!selectedNode) {
-      return <section className="module-studio-section module-studio-selection"><span className="eyebrow">DISEÃ‘O</span><h3>Selecciona un nodo</h3><p>Elige un nodo o cable para revisar y editar sus propiedades.</p></section>;
+      return <section className="module-studio-section module-studio-selection"><span className="eyebrow">DISEÑO</span><h3>Selecciona un nodo</h3><p>Elige un nodo o cable para revisar y editar sus propiedades.</p></section>;
     }
 
     return (
@@ -509,7 +509,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
         <h3>{TYPE_LABELS[selectedNode.type]}</h3>
         <label className="module-studio-label">Nombre visible<input value={selectedNode.name || ""} onChange={(event) => updateNode(selectedNode.id, { name: event.target.value })} /></label>
         {selectedNode.type === "logicGate" && (
-          <label className="module-studio-label">OperaciÃ³n
+          <label className="module-studio-label">Operación
             <select value={selectedNode.config?.operation || "AND"} onChange={(event) => updateGateOperation(selectedNode, event.target.value)}>
               {GATES.map((gate) => <option key={gate} value={gate}>{gate}</option>)}
             </select>
@@ -523,7 +523,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
             <label className="module-studio-label">Puerto asociado
               <select value={selectedNode.config?.portId || ""} onChange={(event) => updateBoundary(selectedNode, event.target.value)}>
                 {!ports.some((port) => port.id === selectedNode.config?.portId) && <option value="">Elige un puerto</option>}
-                {ports.map((port) => <option key={port.id} value={port.id}>{port.label || port.id} Â· {port.width} bits</option>)}
+                {ports.map((port) => <option key={port.id} value={port.id}>{port.label || port.id} · {port.width} bits</option>)}
               </select>
             </label>
             {ports.some((port) => port.id === selectedNode.config?.portId) && <button type="button" className="module-studio-small-button" onClick={() => updateBoundary(selectedNode, selectedNode.config.portId)}>Sincronizar ancho y etiqueta</button>}
@@ -537,23 +537,23 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
   };
 
   return (
-    <section className="module-studio" aria-label="Editor de mÃ³dulos reutilizables">
+    <section className="module-studio" aria-label="Editor de módulos reutilizables">
       <header className="module-studio-header">
         <div>
-          <span className="eyebrow">MÃ“DULOS REUTILIZABLES</span>
-          <h2>{definition?.id ? "Editar mÃ³dulo" : "Nuevo mÃ³dulo"}</h2>
-          <p>DiseÃ±a una funciÃ³n combinacional con una interfaz explÃ­cita.</p>
+          <span className="eyebrow">MÓDULOS REUTILIZABLES</span>
+          <h2>{definition?.id ? "Editar módulo" : "Nuevo módulo"}</h2>
+          <p>Diseña una función combinacional con una interfaz explícita.</p>
         </div>
         <div className="module-studio-header-actions">
           {onClose && <button type="button" className="module-studio-secondary" onClick={onClose}>Cerrar</button>}
-          <button type="button" className="module-studio-save" onClick={save} disabled={!validation.valid}>Guardar mÃ³dulo</button>
+          <button type="button" className="module-studio-save" onClick={save} disabled={!validation.valid}>Guardar módulo</button>
         </div>
       </header>
       <div className="module-studio-main">
         <aside className="module-studio-sidebar">
           <section className="module-studio-section">
-            <span className="eyebrow">DEFINICIÃ“N</span>
-            <label className="module-studio-label">Nombre del mÃ³dulo
+            <span className="eyebrow">DEFINICIÓN</span>
+            <label className="module-studio-label">Nombre del módulo
               <input value={working.name} onChange={(event) => updateWorking({ name: event.target.value })} placeholder="p. ej., Comparador de igualdad" />
             </label>
           </section>
@@ -573,10 +573,10 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
           />
           <section className="module-studio-section module-studio-palette">
             <span className="eyebrow">BARRA DE COMPONENTES</span>
-            <h3>LÃ³gica disponible</h3>
+            <h3>Lógica disponible</h3>
             <div className="module-gate-palette">
               {GATES.map((gate) => (
-                <button type="button" key={gate} onClick={() => addNode("logicGate", { operation: gate })} aria-label={"AÃ±adir compuerta " + gate}>
+                <button type="button" key={gate} onClick={() => addNode("logicGate", { operation: gate })} aria-label={"Añadir compuerta " + gate}>
                   <ComponentSymbol type="logicGate" icon={gate} gateType={gate} size={38} />
                   <span>{gate}</span>
                 </button>
@@ -592,31 +592,31 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
               <h4>Nodos de frontera</h4>
               {working.inputs.map((port) => {
                 const exists = working.nodes.some((node) => node.type === "moduleInput" && node.config?.portId === port.id);
-                return <button type="button" key={"in-" + port.id} disabled={exists} onClick={() => addBoundary("input", port)}>ï¼‹ Entrada Â· {port.label || port.id}</button>;
+                return <button type="button" key={"in-" + port.id} disabled={exists} onClick={() => addBoundary("input", port)}>＋ Entrada · {port.label || port.id}</button>;
               })}
               {working.outputs.map((port) => {
                 const exists = working.nodes.some((node) => node.type === "moduleOutput" && node.config?.portId === port.id);
-                return <button type="button" key={"out-" + port.id} disabled={exists} onClick={() => addBoundary("output", port)}>ï¼‹ Salida Â· {port.label || port.id}</button>;
+                return <button type="button" key={"out-" + port.id} disabled={exists} onClick={() => addBoundary("output", port)}>＋ Salida · {port.label || port.id}</button>;
               })}
-              {working.inputs.length + working.outputs.length === 0 && <p>Declara puertos para aÃ±adir sus nodos de frontera.</p>}
+              {working.inputs.length + working.outputs.length === 0 && <p>Declara puertos para añadir sus nodos de frontera.</p>}
             </div>
           </section>
         </aside>
         <div className="module-studio-workspace">
           <section className="module-studio-canvas-panel">
             <div className="module-studio-canvas-heading">
-              <div><span className="eyebrow">ÃREA DE DISEÃ‘O</span><h3>{working.name || "MÃ³dulo sin nombre"}</h3></div>
+              <div><span className="eyebrow">ÁREA DE DISEÑO</span><h3>{working.name || "Módulo sin nombre"}</h3></div>
               <p>Selecciona una salida y luego una entrada compatible. Usa las flechas al enfocar un nodo para moverlo.</p>
             </div>
             <p className={"module-studio-status" + (validation.valid ? " is-valid" : " is-invalid")} role="status" aria-live="polite">
-              <span aria-hidden="true">{validation.valid ? "âœ“" : "!"}</span>
+              <span aria-hidden="true">{validation.valid ? "✓" : "!"}</span>
               {message}
             </p>
             {!validation.valid && <p className="module-studio-validation" role="note">Para guardar: {validation.error}</p>}
-            {pending && <p className="module-studio-pending">Origen: {working.nodes.find((node) => node.id === pending.nodeId)?.name}.{pending.portId} Â· {pending.width} bits. Elige una entrada del mismo ancho.</p>}
+            {pending && <p className="module-studio-pending">Origen: {working.nodes.find((node) => node.id === pending.nodeId)?.name}.{pending.portId} · {pending.width} bits. Elige una entrada del mismo ancho.</p>}
             <div className="module-studio-canvas-scroll">
-              <div className="module-studio-canvas" style={{ width: canvasWidth, height: canvasHeight }} aria-label="Lienzo del mÃ³dulo">
-                <svg className="module-studio-wires" width={canvasWidth} height={canvasHeight} aria-label="Conexiones del mÃ³dulo">
+              <div className="module-studio-canvas" style={{ width: canvasWidth, height: canvasHeight }} aria-label="Lienzo del módulo">
+                <svg className="module-studio-wires" width={canvasWidth} height={canvasHeight} aria-label="Conexiones del módulo">
                   {wireViews.map((wire) => (
                     <g
                       key={wire.id}
@@ -633,7 +633,7 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
                         }
                       }}
                     >
-                      <title>{wire.source.name + "." + wire.fromPort + " â†’ " + wire.target.name + "." + wire.toPort}</title>
+                      <title>{wire.source.name + "." + wire.fromPort + " → " + wire.target.name + "." + wire.toPort}</title>
                       <path className="module-studio-wire-visible" d={wire.path} />
                       <path className="module-studio-wire-hit" d={wire.path} />
                     </g>
@@ -653,15 +653,15 @@ export function ModuleStudio({ definition, moduleDefinitions = [], onSave, onClo
                     onMove={moveNode}
                   />
                 ))}
-                {working.nodes.length === 0 && <div className="module-studio-empty-canvas">Declara la interfaz y aÃ±ade nodos para comenzar.</div>}
+                {working.nodes.length === 0 && <div className="module-studio-empty-canvas">Declara la interfaz y añade nodos para comenzar.</div>}
               </div>
             </div>
           </section>
           <aside className="module-studio-inspector" aria-label="Propiedades del elemento seleccionado">
             {renderSelected()}
             <section className="module-studio-section module-studio-checklist">
-              <span className="eyebrow">VALIDACIÃ“N DEL MOTOR</span>
-              <p className={validation.valid ? "is-valid" : "is-invalid"}>{validation.valid ? "DefiniciÃ³n vÃ¡lida. Lista para guardar." : validation.error}</p>
+              <span className="eyebrow">VALIDACIÓN DEL MOTOR</span>
+              <p className={validation.valid ? "is-valid" : "is-invalid"}>{validation.valid ? "Definición válida. Lista para guardar." : validation.error}</p>
               <small>Se revisan interfaces, nodos de frontera, anchos, conexiones, ciclos y dependencias.</small>
             </section>
           </aside>

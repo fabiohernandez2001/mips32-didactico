@@ -89,12 +89,12 @@ function PortRow({ node, port, direction, value, pending, onPort, moduleDefiniti
   const output = direction === "output";
   const width = widthOf(node, port.id, moduleDefinitions);
   return (
-    <div className={`port-row ${output ? "is-output" : "is-input"}`} title={`${port.label} Â· ${width} bits`}>
+    <div className={`port-row ${output ? "is-output" : "is-input"}`} title={`${port.label} · ${width} bits`}>
       {!output && <button className={`port-dot ${pending ? "pending" : ""}`} aria-label={`Entrada ${port.label}`} onClick={(event) => { event.stopPropagation(); onPort(node, port, direction); }} />}
       <span className="port-label">{port.label}</span>
       {output && <button className={`port-dot ${pending ? "pending" : ""}`} aria-label={`Salida ${port.label}`} onClick={(event) => { event.stopPropagation(); onPort(node, port, direction); }} />}
       <span className="port-bits">{width}b</span>
-      <span className={`port-value ${value === null || value === undefined ? "quiet" : ""}`}>{value === null || value === undefined ? "â€”" : `0x${(Number(value) >>> 0).toString(16).slice(-6)}`}</span>
+      <span className={`port-value ${value === null || value === undefined ? "quiet" : ""}`}>{value === null || value === undefined ? "—" : `0x${(Number(value) >>> 0).toString(16).slice(-6)}`}</span>
     </div>
   );
 }
@@ -118,7 +118,7 @@ function DatapathNode({ node, graph, selected, signals, draft, invalid, onSelect
       <header className="node-heading" onPointerDown={(event) => onDragStart(event, node)}>
         <ComponentSymbol type={node.type} icon={node.type === "constant" ? String(node.config?.value ?? info.icon) : node.type === "module" ? "MOD" : info.icon} gateType={node.config?.operation} config={node.config} size={38} className="node-component-symbol" title={info.title} />
         <span className="node-name" title={node.name}>{node.name}</span>
-        <button className="node-delete" title="Retirar componente" aria-label={`Retirar ${node.name}`} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onDelete(node); }}>Ã—</button>
+        <button className="node-delete" title="Retirar componente" aria-label={`Retirar ${node.name}`} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onDelete(node); }}>×</button>
       </header>
       <div className="node-ports">
         <div className="port-column">
@@ -143,7 +143,7 @@ function App() {
   const [runtime, setRuntime] = useState(() => initialRuntime(INITIAL_STATE));
   const [lastResult, setLastResult] = useState(null);
   const [inputsCurrent, setInputsCurrent] = useState(true);
-  const [message, setMessage] = useState("Circuito cargado. Avanza un ciclo para seguir las seÃ±ales.");
+  const [message, setMessage] = useState("Circuito cargado. Avanza un ciclo para seguir las señales.");
   const [selected, setSelected] = useState(null);
   const [wireDraft, setWireDraft] = useState(null);
   const [running, setRunning] = useState(false);
@@ -168,7 +168,7 @@ function App() {
     try {
       window.localStorage.setItem(MODULES_STORAGE_KEY, JSON.stringify(moduleDefinitions));
     } catch {
-      setMessage("El navegador no permitiÃ³ guardar la biblioteca de mÃ³dulos en este origen.");
+      setMessage("El navegador no permitió guardar la biblioteca de módulos en este origen.");
     }
   }, [moduleDefinitions]);
 
@@ -234,7 +234,7 @@ function App() {
     const tabId = definition?.id
       ? "module:" + definition.id
       : "module:nuevo:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    openTab({ id: tabId, kind: "module", moduleId: definition?.id || null, title: definition?.name || "Nuevo mÃ³dulo", closable: true });
+    openTab({ id: tabId, kind: "module", moduleId: definition?.id || null, title: definition?.name || "Nuevo módulo", closable: true });
   }
 
   function closeTab(tabId) {
@@ -256,10 +256,10 @@ function App() {
       };
     });
     setTabs((current) => current.map((tab) => tab.id === tabId
-      ? { ...tab, moduleId: definition.id, title: definition.name || "MÃ³dulo" }
+      ? { ...tab, moduleId: definition.id, title: definition.name || "Módulo" }
       : tab));
     setLastResult(null);
-    setMessage("MÃ³dulo guardado. Sus instancias usan la definiciÃ³n actualizada.");
+    setMessage("Módulo guardado. Sus instancias usan la definición actualizada.");
   }
 
   function selectItem(nextSelection) { setSelected(nextSelection); }
@@ -270,7 +270,7 @@ function App() {
     setInputsCurrent(false);
     setRunning(false);
     setLastResult(null);
-    setMessage("Hay cambios de entrada sin aplicar. AplÃ­calos para continuar.");
+    setMessage("Hay cambios de entrada sin aplicar. Aplícalos para continuar.");
   }
 
   function updateGraphNode(id, changes) {
@@ -295,7 +295,7 @@ function App() {
     }));
     setSelected({ type: "node", id: node.id });
     setLastResult(null);
-    setMessage(`${definition?.name || NODE_INFO[type]?.title || type} aÃ±adido. Conecta sus puertos para incorporarlo a la ruta.`);
+    setMessage(`${definition?.name || NODE_INFO[type]?.title || type} añadido. Conecta sus puertos para incorporarlo a la ruta.`);
   }
 
   function deleteNode(node) {
@@ -304,7 +304,7 @@ function App() {
     setSelected(null);
     setWireDraft(null);
     setLastResult(null);
-    setMessage(`${node.name} y sus conexiones se han retirado del diseÃ±o.`);
+    setMessage(`${node.name} y sus conexiones se han retirado del diseño.`);
   }
 
   function deleteSelectedWire() {
@@ -313,7 +313,7 @@ function App() {
     setGraph((previous) => ({ ...previous, wires: previous.wires.filter((wire) => wire.id !== selectedWire.id) }));
     setSelected(null);
     setLastResult(null);
-    setMessage("ConexiÃ³n retirada.");
+    setMessage("Conexión retirada.");
   }
 
   function resetCircuit() {
@@ -329,7 +329,7 @@ function App() {
     if (direction === "output") {
       setWireDraft({ nodeId: node.id, portId: port.id });
       setSelected({ type: "node", id: node.id });
-      setMessage(`Salida Â«${port.label}Â» seleccionada. Elige una entrada compatible.`);
+      setMessage(`Salida «${port.label}» seleccionada. Elige una entrada compatible.`);
       return;
     }
     if (!wireDraft) {
@@ -347,7 +347,7 @@ function App() {
     }
     const occupied = graph.wires.find((wire) => wire.to === node.id && wire.toPort === port.id);
     if (occupied) {
-      setMessage(`La entrada Â«${port.label}Â» ya tiene una conexiÃ³n. RetÃ­rala antes de sustituirla.`);
+      setMessage(`La entrada «${port.label}» ya tiene una conexión. Retírala antes de sustituirla.`);
       return;
     }
     const wire = newWire(sourceNode.id, wireDraft.portId, node.id, port.id);
@@ -356,7 +356,7 @@ function App() {
     setWireDraft(null);
     setSelected({ type: "wire", id: wire.id });
     setLastResult(null);
-    setMessage(`Conectada ${sourceNode.name}.${wireDraft.portId} â†’ ${node.name}.${port.id}.`);
+    setMessage(`Conectada ${sourceNode.name}.${wireDraft.portId} → ${node.name}.${port.id}.`);
   }
 
   function beginDrag(event, node) {
@@ -396,7 +396,7 @@ function App() {
 
   function advanceOneCycle() {
     if (!inputsCurrentRef.current) {
-      setMessage("Aplica las entradas actuales antes de continuar la simulaciÃ³n.");
+      setMessage("Aplica las entradas actuales antes de continuar la simulación.");
       return;
     }
     setRunning(false);
@@ -413,16 +413,16 @@ function App() {
     runtimeRef.current = result.runtime;
     setLastResult(result);
     const changes = [];
-    if (result.registerWrite) changes.push(`${registerName(result.registerWrite.register)} â† ${hex(result.registerWrite.value)}`);
-    if (result.memoryWrite) changes.push(`Mem[${hex(result.memoryWrite.address)}] â† ${hex(result.memoryWrite.value)}`);
-    setMessage(`Ciclo ${result.runtime.cycles}: ${result.instruction.text}${changes.length ? ` Â· ${changes.join(" Â· ")}` : " Â· sin escritura"}`);
+    if (result.registerWrite) changes.push(`${registerName(result.registerWrite.register)} ← ${hex(result.registerWrite.value)}`);
+    if (result.memoryWrite) changes.push(`Mem[${hex(result.memoryWrite.address)}] ← ${hex(result.memoryWrite.value)}`);
+    setMessage(`Ciclo ${result.runtime.cycles}: ${result.instruction.text}${changes.length ? ` · ${changes.join(" · ")}` : " · sin escritura"}`);
     setHistory((previous) => [{ cycle: result.runtime.cycles, pc: result.pcBefore, instruction: result.instruction.text, registerWrite: result.registerWrite, memoryWrite: result.memoryWrite }, ...previous].slice(0, 12));
   }
 
   runStepRef.current = () => {
     if (!inputsCurrentRef.current) {
       setRunning(false);
-      setMessage("Aplica las entradas actuales antes de continuar la simulaciÃ³n.");
+      setMessage("Aplica las entradas actuales antes de continuar la simulación.");
       return;
     }
     const result = stepCircuit(graphRef.current, programRef.current, runtimeRef.current);
@@ -440,9 +440,9 @@ function App() {
     runtimeRef.current = result.runtime;
     setLastResult(result);
     const changes = [];
-    if (result.registerWrite) changes.push(`${registerName(result.registerWrite.register)} â† ${hex(result.registerWrite.value)}`);
-    if (result.memoryWrite) changes.push(`Mem[${hex(result.memoryWrite.address)}] â† ${hex(result.memoryWrite.value)}`);
-    setMessage(`Ciclo ${result.runtime.cycles}: ${result.instruction.text}${changes.length ? ` Â· ${changes.join(" Â· ")}` : " Â· sin escritura"}`);
+    if (result.registerWrite) changes.push(`${registerName(result.registerWrite.register)} ← ${hex(result.registerWrite.value)}`);
+    if (result.memoryWrite) changes.push(`Mem[${hex(result.memoryWrite.address)}] ← ${hex(result.memoryWrite.value)}`);
+    setMessage(`Ciclo ${result.runtime.cycles}: ${result.instruction.text}${changes.length ? ` · ${changes.join(" · ")}` : " · sin escritura"}`);
     setHistory((previous) => [{ cycle: result.runtime.cycles, pc: result.pcBefore, instruction: result.instruction.text, registerWrite: result.registerWrite, memoryWrite: result.memoryWrite }, ...previous].slice(0, 12));
   };
 
@@ -462,9 +462,9 @@ function App() {
       inputsCurrentRef.current = true;
       setInputsCurrent(true);
       setHistory([]);
-      setMessage("EjecuciÃ³n reiniciada con las entradas actuales.");
+      setMessage("Ejecución reiniciada con las entradas actuales.");
     } catch (error) {
-      setMessage(error.message || "No se pudo reiniciar la ejecuciÃ³n.");
+      setMessage(error.message || "No se pudo reiniciar la ejecución.");
     }
   }
 
@@ -486,25 +486,25 @@ function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand-mark"><span className="brand-chip">M32</span><div><strong>Datapath Lab</strong><span>Simulador didÃ¡ctico Â· monociclo</span></div></div>
-        <div className="header-status"><span className="status-dot" /> MIPS32 Â· 32 bits <span className="header-divider" /> {program.instructions.length} instrucciones cargadas</div>
+        <div className="brand-mark"><span className="brand-chip">M32</span><div><strong>Datapath Lab</strong><span>Simulador didáctico · monociclo</span></div></div>
+        <div className="header-status"><span className="status-dot" /> MIPS32 · 32 bits <span className="header-divider" /> {program.instructions.length} instrucciones cargadas</div>
       </header>
 
       <section className="simulation-bar">
         <div className="sim-controls">
-          <button className="control-button primary" onClick={advanceOneCycle} disabled={running || !inputsCurrent}><span>â–·|</span> Un ciclo</button>
+          <button className="control-button primary" onClick={advanceOneCycle} disabled={running || !inputsCurrent}><span>▷|</span> Un ciclo</button>
           {running
-            ? <button className="control-button pause" onClick={() => { setRunning(false); setMessage("SimulaciÃ³n pausada."); }}><span>â…¡</span> Pausar</button>
-            : <button className="control-button" onClick={() => { setRunning(true); setMessage("SimulaciÃ³n en marcha."); }} disabled={!inputsCurrent}><span>â–¶</span> Ejecutar</button>}
-          <button className="control-button quiet-button" onClick={resetExecution}><span>â†º</span> Reiniciar</button>
+            ? <button className="control-button pause" onClick={() => { setRunning(false); setMessage("Simulación pausada."); }}><span>Ⅱ</span> Pausar</button>
+            : <button className="control-button" onClick={() => { setRunning(true); setMessage("Simulación en marcha."); }} disabled={!inputsCurrent}><span>▶</span> Ejecutar</button>}
+          <button className="control-button quiet-button" onClick={resetExecution}><span>↺</span> Reiniciar</button>
         </div>
         <div className="run-state"><div className={`run-pulse ${running ? "is-running" : ""}`} /><div><span className="eyebrow">CICLO {runtime.cycles}</span><strong>PC {hex(runtime.pc)}</strong></div></div>
         <div className="message-strip" title={message}><span className="message-icon">i</span><span>{message}</span></div>
-        <button className="restore-button" onClick={resetCircuit} title="Restaurar el datapath estÃ¡ndar">Restaurar circuito</button>
+        <button className="restore-button" onClick={resetCircuit} title="Restaurar el datapath estándar">Restaurar circuito</button>
       </section>
 
       <div className="app-tab-bar">
-      <nav className="app-tabs" aria-label="PÃ¡ginas del simulador" role="tablist">
+      <nav className="app-tabs" aria-label="Páginas del simulador" role="tablist">
         {tabs.map((tab) => (
           <div role="presentation" className={`app-tab-item ${activeTabId === tab.id ? "is-active" : ""}`} key={tab.id}>
             <button
@@ -525,14 +525,14 @@ function App() {
                 }
               }}
             >
-              <span className="app-tab-kind" aria-hidden="true">{tab.kind === "mips" ? "M32" : tab.kind === "internal" ? "â—‡" : "MOD"}</span>
+              <span className="app-tab-kind" aria-hidden="true">{tab.kind === "mips" ? "M32" : tab.kind === "internal" ? "◇" : "MOD"}</span>
               <span className="app-tab-title">{tab.title}</span>
             </button>
-            {tab.closable && <button type="button" className="app-tab-close" aria-label={`Cerrar pestaÃ±a ${tab.title}`} title="Cerrar pestaÃ±a" onClick={() => closeTab(tab.id)}>Ã—</button>}
+            {tab.closable && <button type="button" className="app-tab-close" aria-label={`Cerrar pestaña ${tab.title}`} title="Cerrar pestaña" onClick={() => closeTab(tab.id)}>×</button>}
           </div>
         ))}
       </nav>
-      <button type="button" className="app-tab-new" onClick={() => openModuleStudio()} title="Crear un mÃ³dulo reutilizable">ï¼‹ Nuevo mÃ³dulo</button>
+      <button type="button" className="app-tab-new" onClick={() => openModuleStudio()} title="Crear un módulo reutilizable">＋ Nuevo módulo</button>
       </div>
 
       <div className="tab-panels">
@@ -542,28 +542,28 @@ function App() {
             <div className="tab-panel" id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={!active} key={tab.id}>
               <main className="workspace">
         <aside className="left-panel panel">
-          <div className="panel-heading"><div><span className="eyebrow">DISEÃ‘O</span><h2>Componentes</h2></div><span className="count-pill">{graph.nodes.length}</span></div>
-          <p className="panel-help">Elige un bloque y se aÃ±adirÃ¡ al Ã¡rea de trabajo. Arrastra desde su cabecera para moverlo.</p>
+          <div className="panel-heading"><div><span className="eyebrow">DISEÑO</span><h2>Componentes</h2></div><span className="count-pill">{graph.nodes.length}</span></div>
+          <p className="panel-help">Elige un bloque y se añadirá al área de trabajo. Arrastra desde su cabecera para moverlo.</p>
           <div className="palette-list">
             {PALETTE.map(([type, label]) => <button className="palette-button" key={type} onClick={() => addComponent(type)}><ComponentSymbol type={type} icon={NODE_INFO[type].icon} title={label} size={34} /><span>{label}</span><b>+</b></button>)}
           </div>
-          <section className="custom-module-library" aria-label="MÃ³dulos guardados">
-            <div className="custom-module-heading"><div><span className="eyebrow">BIBLIOTECA LOCAL</span><h3>MÃ³dulos propios</h3></div><button type="button" onClick={() => openModuleStudio()} aria-label="Crear mÃ³dulo">ï¼‹</button></div>
+          <section className="custom-module-library" aria-label="Módulos guardados">
+            <div className="custom-module-heading"><div><span className="eyebrow">BIBLIOTECA LOCAL</span><h3>Módulos propios</h3></div><button type="button" onClick={() => openModuleStudio()} aria-label="Crear módulo">＋</button></div>
             {moduleDefinitions.length === 0
-              ? <p className="custom-module-empty">Crea un mÃ³dulo para aÃ±adirlo aquÃ­.</p>
+              ? <p className="custom-module-empty">Crea un módulo para añadirlo aquí.</p>
               : <div className="custom-module-list">{moduleDefinitions.map((definition) => <div className="custom-module-row" key={definition.id}>
-                  <button type="button" className="custom-module-add" onClick={() => addComponent("module", definition)} title={`AÃ±adir ${definition.name} al datapath`}><ComponentSymbol type="module" icon="MOD" title={definition.name} size={32} /><span>{definition.name}</span><b>+</b></button>
-                  <button type="button" className="custom-module-edit" onClick={() => openModuleStudio(definition)} aria-label={`Editar mÃ³dulo ${definition.name}`} title="Editar mÃ³dulo">âœŽ</button>
+                  <button type="button" className="custom-module-add" onClick={() => addComponent("module", definition)} title={`Añadir ${definition.name} al datapath`}><ComponentSymbol type="module" icon="MOD" title={definition.name} size={32} /><span>{definition.name}</span><b>+</b></button>
+                  <button type="button" className="custom-module-edit" onClick={() => openModuleStudio(definition)} aria-label={`Editar módulo ${definition.name}`} title="Editar módulo">✎</button>
                 </div>)}</div>}
           </section>
-          <div className="wire-help"><span className="wire-help-icon">â†—</span><div><strong>Crear una conexiÃ³n</strong><p>Selecciona un punto de salida y despuÃ©s una entrada del mismo ancho.</p></div></div>
-          {wireDraft && <button className="cancel-wire" onClick={() => { setWireDraft(null); setMessage("ConexiÃ³n cancelada."); }}>Cancelar conexiÃ³n</button>}
+          <div className="wire-help"><span className="wire-help-icon">↗</span><div><strong>Crear una conexión</strong><p>Selecciona un punto de salida y después una entrada del mismo ancho.</p></div></div>
+          {wireDraft && <button className="cancel-wire" onClick={() => { setWireDraft(null); setMessage("Conexión cancelada."); }}>Cancelar conexión</button>}
         </aside>
 
         <section className="canvas-panel">
           <div className="canvas-toolbar">
-            <div><span className="eyebrow">RUTA DE DATOS</span><strong>Procesador MIPS32 Â· monociclo</strong></div>
-            <div className="canvas-legend"><span><i className="legend-active" /> SeÃ±al activa</span><span><i className="legend-control" /> Control</span><span>Selecciona bloques para ver sus seÃ±ales</span></div>
+            <div><span className="eyebrow">RUTA DE DATOS</span><strong>Procesador MIPS32 · monociclo</strong></div>
+            <div className="canvas-legend"><span><i className="legend-active" /> Señal activa</span><span><i className="legend-control" /> Control</span><span>Selecciona bloques para ver sus señales</span></div>
           </div>
           <div className={`canvas-scroll ${wireDraft ? "is-connecting" : ""}`} onPointerMove={moveDrag} onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)} onClick={canvasClick}>
             <div className="diagram" ref={canvasRef} onClick={canvasClick}>
@@ -585,7 +585,7 @@ function App() {
                   return <g key={wire.id} className={`${active ? "wire-active" : "wire-muted"} ${invalid ? "wire-error" : ""}`} onClick={(event) => { event.stopPropagation(); setSelected({ type: "wire", id: wire.id }); }}>
                     <path d={wirePath(graph, wire)} className="wire-hit" />
                     <path d={wirePath(graph, wire)} className={`wire-line ${active ? "active" : ""} ${active && controlSignal ? "control-signal" : ""} ${invalid ? "is-error" : ""} ${selected?.id === wire.id ? "selected" : ""}`} markerEnd={`url(#${invalid ? "arrow-error" : active ? controlSignal ? "arrow-control" : "arrow-active" : "arrow-muted"})`} />
-                    {active && source && target && start && end && <text className="wire-value" x={(start.x + end.x) / 2} y={(start.y + end.y) / 2 - 7}>{signalText(lastResult.wireValues[wire.id], widthOf(source, wire.fromPort, moduleDefinitions)).split(" Â· ")[0]}</text>}
+                    {active && source && target && start && end && <text className="wire-value" x={(start.x + end.x) / 2} y={(start.y + end.y) / 2 - 7}>{signalText(lastResult.wireValues[wire.id], widthOf(source, wire.fromPort, moduleDefinitions)).split(" · ")[0]}</text>}
                   </g>;
                 })}
               </svg>
@@ -606,52 +606,52 @@ function App() {
               />)}
             </div>
           </div>
-          <div className="canvas-footer"><span><b>{graph.wires.length}</b> conexiones</span><span>Los cambios de cableado se usan en la simulaciÃ³n</span><button onClick={deleteSelectedWire} disabled={!selectedWire}>Retirar conexiÃ³n seleccionada</button></div>
+          <div className="canvas-footer"><span><b>{graph.wires.length}</b> conexiones</span><span>Los cambios de cableado se usan en la simulación</span><button onClick={deleteSelectedWire} disabled={!selectedWire}>Retirar conexión seleccionada</button></div>
         </section>
 
         <aside className="right-panel panel">
           {selectedNode ? <section className="inspector-section selected-info">
-            <div className="panel-heading"><div><span className="eyebrow">INFORMACIÃ“N</span><h2>{selectedNode.name}</h2></div><ComponentSymbol type={selectedNode.type} icon={selectedNode.type === "module" ? "MOD" : NODE_INFO[selectedNode.type]?.icon} gateType={selectedNode.config?.operation} config={selectedNode.config} className={`info-icon tone-${selectedInfo.color}`} size={48} title={selectedInfo.title} /></div>
+            <div className="panel-heading"><div><span className="eyebrow">INFORMACIÓN</span><h2>{selectedNode.name}</h2></div><ComponentSymbol type={selectedNode.type} icon={selectedNode.type === "module" ? "MOD" : NODE_INFO[selectedNode.type]?.icon} gateType={selectedNode.config?.operation} config={selectedNode.config} className={`info-icon tone-${selectedInfo.color}`} size={48} title={selectedInfo.title} /></div>
             <p className="component-description">{selectedInfo.description}</p>
-            <div className="instruction-note"><span>â†³</span>{selectedNode.type === "module" ? `${selectedNode.name} usa puertos declarados en su definiciÃ³n guardada.` : selectedInfo.instructions}</div>
+            <div className="instruction-note"><span>↳</span>{selectedNode.type === "module" ? `${selectedNode.name} usa puertos declarados en su definición guardada.` : selectedInfo.instructions}</div>
             {BUILT_IN_TYPES.has(selectedNode.type) && <button type="button" className="open-internal-button" onClick={() => openInternalView(selectedNode)}>Ver interior del componente</button>}
-            <div className="signal-section"><h3>Entradas <span>Â· valor actual</span></h3>
+            <div className="signal-section"><h3>Entradas <span>· valor actual</span></h3>
               {selectedSpecs.inputs.map((port) => { const width = widthOf(selectedNode, port.id, moduleDefinitions); return <div className="signal-row" key={port.id}><span className="signal-port-name">{port.label} <small>{width}b</small></span><SignalValue value={selectedSignals?.inputs?.[port.id]} width={width} /></div>; })}
               {selectedSpecs.inputs.length === 0 && <p className="empty-note">Este bloque no tiene entradas.</p>}
             </div>
-            <div className="signal-section"><h3>Salidas <span>Â· valor actual</span></h3>
+            <div className="signal-section"><h3>Salidas <span>· valor actual</span></h3>
               {selectedSpecs.outputs.map((port) => { const width = widthOf(selectedNode, port.id, moduleDefinitions); return <div className="signal-row" key={port.id}><span className="signal-port-name">{port.label} <small>{width}b</small></span><SignalValue value={selectedSignals?.outputs?.[port.id]} width={width} /></div>; })}
               {selectedSpecs.outputs.length === 0 && <p className="empty-note">Este bloque no tiene salidas.</p>}
             </div>
             {selectedNode.type === "constant" && <label className="compact-field">Valor de la constante<input type="number" value={selectedNode.config.value} onChange={(event) => { setRunning(false); setLastResult(null); updateGraphNode(selectedNode.id, { config: { ...selectedNode.config, value: Number(event.target.value) } }); }} /></label>}
           </section> : selectedWire && wireSourceNode && wireTargetNode ? <section className="inspector-section selected-info">
-            <div className="panel-heading"><div><span className="eyebrow">SEÃ‘AL</span><h2>{selectedWire.fromPort}</h2></div><span className="info-icon tone-cyan">â†”</span></div>
+            <div className="panel-heading"><div><span className="eyebrow">SEÑAL</span><h2>{selectedWire.fromPort}</h2></div><span className="info-icon tone-cyan">↔</span></div>
             <p className="component-description">Conecta <strong>{wireSourceNode.name}.{selectedWire.fromPort}</strong> con <strong>{wireTargetNode.name}.{selectedWire.toPort}</strong>.</p>
             <div className="signal-row signal-row-large"><span className="signal-port-name">Valor actual <small>{selectedWireWidth}b</small></span><SignalValue value={selectedWireValue} width={selectedWireWidth} /></div>
-            <button className="danger-button" onClick={deleteSelectedWire}>Retirar esta conexiÃ³n</button>
+            <button className="danger-button" onClick={deleteSelectedWire}>Retirar esta conexión</button>
           </section> : <section className="inspector-section welcome-info">
-            <div className="empty-orbit">â—‰</div><span className="eyebrow">EXPLORA LA RUTA</span><h2>Selecciona un componente</h2><p>AquÃ­ verÃ¡s quÃ© funciÃ³n cumple y quÃ© seÃ±al recibe y entrega durante cada ciclo.</p>
+            <div className="empty-orbit">◉</div><span className="eyebrow">EXPLORA LA RUTA</span><h2>Selecciona un componente</h2><p>Aquí verás qué función cumple y qué señal recibe y entrega durante cada ciclo.</p>
           </section>}
 
           <section className="inspector-section input-section">
             <div className="panel-heading"><div><span className="eyebrow">ENTRADAS</span><h2>Programa y estado</h2></div></div>
-            <label className="field-label">Programa MIPS <span>etiquetas con Â«:Â», comentarios con #</span><textarea className="code-input" value={assembly} spellCheck="false" onChange={(event) => changeInput(setAssembly, event.target.value)} /></label>
+            <label className="field-label">Programa MIPS <span>etiquetas con «:», comentarios con #</span><textarea className="code-input" value={assembly} spellCheck="false" onChange={(event) => changeInput(setAssembly, event.target.value)} /></label>
             <label className="field-label">PC inicial <input value={pcText} onChange={(event) => changeInput(setPcText, event.target.value)} placeholder="0x00400000" /></label>
-            <label className="field-label">Registros iniciales <span>uno por lÃ­nea, por ejemplo $t0 = 7</span><textarea className="small-input" value={registerText} spellCheck="false" onChange={(event) => changeInput(setRegisterText, event.target.value)} placeholder="$t0 = 7&#10;$t1 = 5" /></label>
-            <label className="field-label">Memoria de datos <span>direcciÃ³n de byte = valor</span><textarea className="small-input" value={memoryText} spellCheck="false" onChange={(event) => changeInput(setMemoryText, event.target.value)} placeholder="0x10010000 = 12" /></label>
-            <button className="apply-button" onClick={applyInputs}>Aplicar entradas y reiniciar <span>â†»</span></button>
+            <label className="field-label">Registros iniciales <span>uno por línea, por ejemplo $t0 = 7</span><textarea className="small-input" value={registerText} spellCheck="false" onChange={(event) => changeInput(setRegisterText, event.target.value)} placeholder="$t0 = 7&#10;$t1 = 5" /></label>
+            <label className="field-label">Memoria de datos <span>dirección de byte = valor</span><textarea className="small-input" value={memoryText} spellCheck="false" onChange={(event) => changeInput(setMemoryText, event.target.value)} placeholder="0x10010000 = 12" /></label>
+            <button className="apply-button" onClick={applyInputs}>Aplicar entradas y reiniciar <span>↻</span></button>
           </section>
 
           <section className="inspector-section runtime-section">
             <div className="panel-heading"><div><span className="eyebrow">ESTADO ACTUAL</span><h2>Registros</h2></div><span className="count-pill">32</span></div>
             <div className="register-grid">{registerWrites.map(({ index, name, value }) => <div className={`register-cell ${lastResult?.registerWrite?.register === index ? "changed" : ""}`} key={index}><span>{name}</span><b>{hex(value)}</b></div>)}</div>
             <div className="memory-heading"><h3>Memoria escrita</h3><span>{memoryRows.length} palabras</span></div>
-            {memoryRows.length ? <div className="memory-table">{memoryRows.map((row) => <div className={`memory-row ${lastResult?.memoryWrite?.address === row.address ? "changed" : ""}`} key={row.address}><span>{hex(row.address)}</span><b>{hex(row.value)}</b></div>)}</div> : <p className="empty-note">No hay palabras iniciales ni escrituras todavÃ­a.</p>}
+            {memoryRows.length ? <div className="memory-table">{memoryRows.map((row) => <div className={`memory-row ${lastResult?.memoryWrite?.address === row.address ? "changed" : ""}`} key={row.address}><span>{hex(row.address)}</span><b>{hex(row.value)}</b></div>)}</div> : <p className="empty-note">No hay palabras iniciales ni escrituras todavía.</p>}
           </section>
 
           <section className="inspector-section history-section">
-            <div className="panel-heading"><div><span className="eyebrow">RECORRIDO</span><h2>Ãšltimos ciclos</h2></div></div>
-            {history.length ? <div className="history-list">{history.map((row) => <div className="history-row" key={row.cycle}><span className="cycle-number">{String(row.cycle).padStart(2, "0")}</span><div><strong>{row.instruction}</strong><small>{hex(row.pc)}{row.registerWrite ? ` Â· ${registerName(row.registerWrite.register)} = ${hex(row.registerWrite.value)}` : ""}{row.memoryWrite ? ` Â· Mem[${hex(row.memoryWrite.address)}]` : ""}</small></div></div>)}</div> : <p className="empty-note">Ejecuta el primer ciclo para ver el recorrido.</p>}
+            <div className="panel-heading"><div><span className="eyebrow">RECORRIDO</span><h2>Últimos ciclos</h2></div></div>
+            {history.length ? <div className="history-list">{history.map((row) => <div className="history-row" key={row.cycle}><span className="cycle-number">{String(row.cycle).padStart(2, "0")}</span><div><strong>{row.instruction}</strong><small>{hex(row.pc)}{row.registerWrite ? ` · ${registerName(row.registerWrite.register)} = ${hex(row.registerWrite.value)}` : ""}{row.memoryWrite ? ` · Mem[${hex(row.memoryWrite.address)}]` : ""}</small></div></div>)}</div> : <p className="empty-note">Ejecuta el primer ciclo para ver el recorrido.</p>}
           </section>
         </aside>
               </main>
@@ -662,7 +662,7 @@ function App() {
             return <div className="tab-panel" id={`panel-${tab.id}`} role="tabpanel" aria-labelledby={`tab-${tab.id}`} hidden={!active} key={tab.id}>
               {node
                 ? <InternalComponentView node={node} signals={lastResult?.nodeSignals?.[node.id]} runtime={runtime} />
-                : <div className="tab-empty-state"><h2>Componente retirado</h2><p>La instancia que abrÃ­a esta vista ya no estÃ¡ en el datapath.</p></div>}
+                : <div className="tab-empty-state"><h2>Componente retirado</h2><p>La instancia que abría esta vista ya no está en el datapath.</p></div>}
             </div>;
           }
           if (tab.kind === "module") {
@@ -674,7 +674,7 @@ function App() {
           return null;
         })}
       </div>
-      <footer className="app-footer"><span>Datapath Lab</span><span>Las seÃ±ales se calculan desde las conexiones del circuito Â· Interfaz didÃ¡ctica en espaÃ±ol</span><span>32 bits</span></footer>
+      <footer className="app-footer"><span>Datapath Lab</span><span>Las señales se calculan desde las conexiones del circuito · Interfaz didáctica en español</span><span>32 bits</span></footer>
     </div>
   );
 }

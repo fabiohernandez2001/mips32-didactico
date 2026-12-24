@@ -34,7 +34,7 @@ function nodeOfType(graph, type, index = 0) {
 
 function wireBetween(graph, from, fromPort, to, toPort) {
   const wire = graph.wires.find((candidate) => candidate.from === from && candidate.fromPort === fromPort && candidate.to === to && candidate.toPort === toPort);
-  assert.ok(wire, `Falta el cable ${from}.${fromPort} â†’ ${to}.${toPort}.`);
+  assert.ok(wire, `Falta el cable ${from}.${fromPort} → ${to}.${toPort}.`);
   return wire;
 }
 
@@ -69,7 +69,7 @@ function makeGateDefinition(operation, id = `qa-${operation.toLowerCase()}`) {
   const wires = [testWire("input-a", "value", "gate", "a", id)];
   if (operation !== "NOT") wires.push(testWire("input-b", "value", "gate", "b", id));
   wires.push(testWire("gate", "value", "output-y", "value", id));
-  return { id, name: `MÃ³dulo ${operation}`, inputs, outputs: [{ id: "y", label: "Y", width: 1 }], nodes, wires };
+  return { id, name: `Módulo ${operation}`, inputs, outputs: [{ id: "y", label: "Y", width: 1 }], nodes, wires };
 }
 
 function insertModuleOnRegisterWrite(state, definition, values, definitions = [definition]) {
@@ -181,14 +181,14 @@ test("addi extiende el inmediato negativo con signo", () => {
   assert.equal(state.runtime.registers[10], 4);
 });
 
-test("lw lee una palabra de una direcciÃ³n de byte alineada", () => {
+test("lw lee una palabra de una dirección de byte alineada", () => {
   const state = setup("lw $t2, 4($t0)", "$t0 = 0x10010000", "0x10010004 = 42");
   const result = step(state);
   assert.equal(result.registerWrite.register, 10);
   assert.equal(state.runtime.registers[10], 42);
 });
 
-test("sw escribe una palabra en memoria y reporta la direcciÃ³n", () => {
+test("sw escribe una palabra en memoria y reporta la dirección", () => {
   const state = setup("sw $t1, 8($t0)", "$t0 = 0x10010000\n$t1 = 0x12345678");
   const result = step(state);
   assert.deepEqual(result.memoryWrite, { address: 0x10010008, value: 0x12345678 });
@@ -219,7 +219,7 @@ test("beq tomado salta a la etiqueta relativa a PC + 4", () => {
   assert.equal(state.runtime.registers[10], 0);
 });
 
-test("beq no tomado continÃºa en la instrucciÃ³n siguiente", () => {
+test("beq no tomado continúa en la instrucción siguiente", () => {
   const state = setup("beq $t0, $t1, destino\naddi $t2, $zero, 1\ndestino: addi $t2, $zero, 7", "$t0 = 4\n$t1 = 5");
   const result = step(state);
   assert.equal(result.nodeSignals[nodeOfType(state.graph, "branchAnd").id].outputs.taken, 0);
@@ -228,7 +228,7 @@ test("beq no tomado continÃºa en la instrucciÃ³n siguiente", () => {
   assert.equal(state.runtime.registers[10], 1);
 });
 
-test("j forma una direcciÃ³n alineada en la misma regiÃ³n de PC + 4", () => {
+test("j forma una dirección alineada en la misma región de PC + 4", () => {
   const state = setup("j destino\naddi $t2, $zero, 1\ndestino: addi $t2, $zero, 7");
   const result = step(state);
   assert.equal(result.instruction.encoding >>> 26, 2);
@@ -236,7 +236,7 @@ test("j forma una direcciÃ³n alineada en la misma regiÃ³n de PC + 4", () => 
   assert.equal(state.runtime.registers[10], 0);
 });
 
-test("una entrada esencial sin conexiÃ³n detiene la simulaciÃ³n", () => {
+test("una entrada esencial sin conexión detiene la simulación", () => {
   const state = setup("add $t2, $t0, $t1", "$t0 = 7\n$t1 = 5");
   const source = nodeOfType(state.graph, "control");
   const target = state.graph.nodes.find((node) => node.id === state.graph.roles.registerFile);
@@ -244,10 +244,10 @@ test("una entrada esencial sin conexiÃ³n detiene la simulaciÃ³n", () => {
   state.graph.wires = state.graph.wires.filter((candidate) => candidate.id !== wire.id);
 
   const result = stepCircuit(state.graph, state.program, state.runtime);
-  assert.match(result.error || "", /conexi[oÃ³]n|seÃ±al/i);
+  assert.match(result.error || "", /conexi[oó]n|señal/i);
 });
 
-test("una conexiÃ³n con anchuras incompatibles se rechaza", () => {
+test("una conexión con anchuras incompatibles se rechaza", () => {
   const state = setup("add $t2, $t0, $t1", "$t0 = 7\n$t1 = 5");
   const control = nodeOfType(state.graph, "control");
   state.graph.wires.push({
@@ -262,7 +262,7 @@ test("una conexiÃ³n con anchuras incompatibles se rechaza", () => {
   assert.match(result.error || "", /anchuras incompatibles|no coincide/i);
 });
 
-test("dos seÃ±ales conectadas a la misma entrada se rechazan", () => {
+test("dos señales conectadas a la misma entrada se rechazan", () => {
   const state = setup("add $t2, $t0, $t1", "$t0 = 7\n$t1 = 5");
   state.graph.wires.push({
     id: "qa-second-driver",
@@ -273,10 +273,10 @@ test("dos seÃ±ales conectadas a la misma entrada se rechazan", () => {
   });
 
   const result = stepCircuit(state.graph, state.program, state.runtime);
-  assert.match(result.error || "", /mÃ¡s de una seÃ±al|mÃ¡s de un/i);
+  assert.match(result.error || "", /más de una señal|más de un/i);
 });
 
-test("una conexiÃ³n que apunta a un componente inexistente se rechaza", () => {
+test("una conexión que apunta a un componente inexistente se rechaza", () => {
   const state = setup("add $t2, $t0, $t1", "$t0 = 7\n$t1 = 5");
   state.graph.wires.push({
     id: "qa-missing-node",
@@ -290,7 +290,7 @@ test("una conexiÃ³n que apunta a un componente inexistente se rechaza", () => 
   assert.match(result.error || "", /apunta a un bloque que ya no existe/i);
 });
 
-test("una conexiÃ³n que usa un puerto de salida desconocido se rechaza", () => {
+test("una conexión que usa un puerto de salida desconocido se rechaza", () => {
   const state = setup("add $t2, $t0, $t1", "$t0 = 7\n$t1 = 5");
   const wire = wireBetween(state.graph, state.graph.roles.pc, "value", state.graph.roles.instructionMemory, "address");
   wire.fromPort = "salida-inexistente";
@@ -299,7 +299,7 @@ test("una conexiÃ³n que usa un puerto de salida desconocido se rechaza", () =>
   assert.match(result.error || "", /salida desconocida/i);
 });
 
-test("una conexiÃ³n que usa un puerto de entrada desconocido se rechaza", () => {
+test("una conexión que usa un puerto de entrada desconocido se rechaza", () => {
   const state = setup("add $t2, $t0, $t1", "$t0 = 7\n$t1 = 5");
   const wire = wireBetween(state.graph, state.graph.roles.pc, "value", state.graph.roles.instructionMemory, "address");
   wire.toPort = "entrada-inexistente";
@@ -319,7 +319,7 @@ test("un rol asignado a un tipo de componente incorrecto se rechaza", () => {
 test("un opcode MIPS conocido pero no admitido por control da error localizado sin cambiar estado", () => {
   const state = setup("addi $t2, $zero, 1", "$t2 = 9");
   const instruction = state.program.instructions[0];
-  instruction.encoding = (9 << 26) >>> 0; // slti, opcode MIPS vÃ¡lido fuera del subconjunto.
+  instruction.encoding = (9 << 26) >>> 0; // slti, opcode MIPS válido fuera del subconjunto.
   const runtimeBefore = {
     pc: state.runtime.pc,
     registers: [...state.runtime.registers],
@@ -328,7 +328,7 @@ test("un opcode MIPS conocido pero no admitido por control da error localizado s
   };
 
   const result = stepCircuit(state.graph, state.program, state.runtime);
-  assert.match(result.error || "", /Unidad de control.*no puede producir una seÃ±al vÃ¡lida/i);
+  assert.match(result.error || "", /Unidad de control.*no puede producir una señal válida/i);
   assert.deepEqual(state.runtime, runtimeBefore);
 });
 
@@ -345,7 +345,7 @@ test("las siete compuertas producen su tabla de verdad y NOT solo exige un pin",
 
   for (const [operation, table] of Object.entries(tables)) {
     const definition = makeGateDefinition(operation);
-    assert.equal(validateModuleDefinition(definition).valid, true, `${operation}: definiciÃ³n vÃ¡lida`);
+    assert.equal(validateModuleDefinition(definition).valid, true, `${operation}: definición válida`);
     const gatePorts = getPortSpecs(definition.nodes.find((node) => node.type === "logicGate"));
     assert.deepEqual(gatePorts.inputs.map((port) => port.id), operation === "NOT" ? ["a"] : ["a", "b"]);
 
@@ -366,7 +366,7 @@ test("las siete compuertas producen su tabla de verdad y NOT solo exige un pin",
   }
 });
 
-test("las definiciones de mÃ³dulo vÃ¡lidas pasan y las invÃ¡lidas se explican", () => {
+test("las definiciones de módulo válidas pasan y las inválidas se explican", () => {
   const valid = makeGateDefinition("NOT", "qa-valid-definition");
   assert.deepEqual(validateModuleDefinition(valid), { valid: true });
 
@@ -385,10 +385,10 @@ test("las definiciones de mÃ³dulo vÃ¡lidas pasan y las invÃ¡lidas se expli
   unknownGate.nodes.find((node) => node.type === "logicGate").config.operation = "IMAGINARIA";
   const gateResult = validateModuleDefinition(unknownGate);
   assert.equal(gateResult.valid, false);
-  assert.match(gateResult.error, /operaciÃ³n desconocida/i);
+  assert.match(gateResult.error, /operación desconocida/i);
 });
 
-test("los puertos de frontera deben ser Ãºnicos y corresponder a los puertos declarados", () => {
+test("los puertos de frontera deben ser únicos y corresponder a los puertos declarados", () => {
   const missingOutput = makeGateDefinition("NOT", "qa-missing-boundary-output");
   missingOutput.nodes = missingOutput.nodes.filter((node) => node.id !== "output-y");
   missingOutput.wires = missingOutput.wires.filter((wire) => wire.to !== "output-y");
@@ -413,11 +413,11 @@ test("los puertos de frontera deben ser Ãºnicos y corresponder a los puertos d
   outsideState.graph.nodes.push(moduleInputNode("qa-external-boundary", "a", 1));
   const before = runtimeSnapshot(outsideState.runtime);
   const outsideResult = stepCircuit(outsideState.graph, outsideState.program, outsideState.runtime);
-  assert.match(outsideResult.error || "", /solo pueden usarse dentro de una definiciÃ³n/i);
+  assert.match(outsideResult.error || "", /solo pueden usarse dentro de una definición/i);
   assert.deepEqual(outsideState.runtime, before);
 });
 
-test("una entrada requerida de mÃ³dulo necesita una Ãºnica fuente", () => {
+test("una entrada requerida de módulo necesita una única fuente", () => {
   const missingSource = makeGateDefinition("AND", "qa-missing-internal-source");
   missingSource.wires = missingSource.wires.filter((wire) => !(wire.to === "gate" && wire.toPort === "a"));
   const missingResult = validateModuleDefinition(missingSource);
@@ -429,10 +429,10 @@ test("una entrada requerida de mÃ³dulo necesita una Ãºnica fuente", () => {
   doubleSource.wires.push(testWire("extra-source", "value", "gate", "a", doubleSource.id));
   const doubleResult = validateModuleDefinition(doubleSource);
   assert.equal(doubleResult.valid, false);
-  assert.match(doubleResult.error, /recibe mÃ¡s de una seÃ±al/i);
+  assert.match(doubleResult.error, /recibe más de una señal/i);
 });
 
-test("divisor y reunidor exigen anchos de segmentos vÃ¡lidos", () => {
+test("divisor y reunidor exigen anchos de segmentos válidos", () => {
   const invalidSplitter = makeSplitJoinDefinition({ id: "qa-bad-splitter", splitWidths: [16, 15] });
   const splitterResult = validateModuleDefinition(invalidSplitter);
   assert.equal(splitterResult.valid, false);
@@ -444,7 +444,7 @@ test("divisor y reunidor exigen anchos de segmentos vÃ¡lidos", () => {
   assert.match(joinerResult.error, /Reunidor.*superar 32 bits|Reunidor.*suman 33 bits/i);
 });
 
-test("splitter y joiner conservan el orden LSBâ†’MSB y su salida se usa en MIPS", () => {
+test("splitter y joiner conservan el orden LSB→MSB y su salida se usa en MIPS", () => {
   const definition = makeSplitJoinDefinition();
   assert.equal(validateModuleDefinition(definition).valid, true);
   const state = setup("sw $t1, 8($t0)", "$t0 = 0x10010000\n$t1 = 0x12345678");
@@ -470,7 +470,7 @@ test("splitter y joiner conservan el orden LSBâ†’MSB y su salida se usa en 
   assert.equal(state.runtime.memory[0x10010008], 0x12345678);
 });
 
-test("un mÃ³dulo anidado calcula su salida y expone seÃ±ales internas jerÃ¡rquicas", () => {
+test("un módulo anidado calcula su salida y expone señales internas jerárquicas", () => {
   const inner = makeGateDefinition("NOT", "qa-inner-not");
   const outer = {
     id: "qa-outer-not",
@@ -500,10 +500,10 @@ test("un mÃ³dulo anidado calcula su salida y expone seÃ±ales internas jerÃ�
   assert.equal(result.registerWrite, null);
 });
 
-test("un mÃ³dulo que se referencia a sÃ­ mismo se rechaza sin modificar el estado", () => {
+test("un módulo que se referencia a sí mismo se rechaza sin modificar el estado", () => {
   const recursive = {
     id: "qa-recursive",
-    name: "MÃ³dulo recursivo",
+    name: "Módulo recursivo",
     inputs: [{ id: "a", label: "A", width: 1 }],
     outputs: [{ id: "y", label: "Y", width: 1 }],
     nodes: [
@@ -529,24 +529,24 @@ test("un mÃ³dulo que se referencia a sÃ­ mismo se rechaza sin modificar el e
   assert.ok(state.graph.nodes.some((node) => node.id === instanceId));
 });
 
-test("un ciclo combinacional del mÃ³dulo detiene el paso sin mutar el estado MIPS", () => {
+test("un ciclo combinacional del módulo detiene el paso sin mutar el estado MIPS", () => {
   const definition = makeGateDefinition("AND", "qa-cyclic-module");
   const externalB = definition.wires.find((wire) => wire.from === "input-b" && wire.to === "gate" && wire.toPort === "b");
   externalB.from = "gate";
   externalB.fromPort = "value";
   const validation = validateModuleDefinition(definition);
   assert.equal(validation.valid, false);
-  assert.match(validation.error, /ciclo de seÃ±ales combinacionales/i);
+  assert.match(validation.error, /ciclo de señales combinacionales/i);
 
   const state = setup("addi $t2, $zero, 7", "$t2 = 9");
   insertModuleOnRegisterWrite(state, definition, { a: 1, b: 0 });
   const before = runtimeSnapshot(state.runtime);
   const result = stepCircuit(state.graph, state.program, state.runtime);
-  assert.match(result.error || "", /ciclo de seÃ±ales combinacionales|ciclo combinacional en la seÃ±al/i);
+  assert.match(result.error || "", /ciclo de señales combinacionales|ciclo combinacional en la señal/i);
   assert.deepEqual(state.runtime, before);
 });
 
-test("un ciclo en la ruta principal tambiÃ©n bloquea el paso sin cambiar el estado", () => {
+test("un ciclo en la ruta principal también bloquea el paso sin cambiar el estado", () => {
   const state = setup("addi $t2, $zero, 1");
   const branchMux = nodeOfType(state.graph, "mux2", 3);
   const original = wireBetween(state.graph, nodeOfType(state.graph, "adder", 0).id, "sum", branchMux.id, "a");
@@ -555,11 +555,11 @@ test("un ciclo en la ruta principal tambiÃ©n bloquea el paso sin cambiar el es
   const before = runtimeSnapshot(state.runtime);
 
   const result = stepCircuit(state.graph, state.program, state.runtime);
-  assert.match(result.error || "", /ciclo de seÃ±ales combinacionales/i);
+  assert.match(result.error || "", /ciclo de señales combinacionales/i);
   assert.deepEqual(state.runtime, before);
 });
 
-test("un puerto B con realimentaciÃ³n tardÃ­a no crea un ciclo si la salida del mÃ³dulo solo depende de A", () => {
+test("un puerto B con realimentación tardía no crea un ciclo si la salida del módulo solo depende de A", () => {
   const definition = makeGateDefinition("NOT", "qa-late-unused-b");
   definition.inputs.push({ id: "b", label: "B", width: 1 });
   definition.nodes.push(moduleInputNode("input-b", "b", 1, "B"));
@@ -579,7 +579,7 @@ test("un puerto B con realimentaciÃ³n tardÃ­a no crea un ciclo si la salida 
   assert.equal(state.runtime.cycles, 1);
 });
 
-test("las salidas de un mÃ³dulo con varias salidas siguen sus entradas independientes", () => {
+test("las salidas de un módulo con varias salidas siguen sus entradas independientes", () => {
   const definition = {
     id: "qa-independent-outputs",
     name: "Salidas independientes",

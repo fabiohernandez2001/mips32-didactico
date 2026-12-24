@@ -3,14 +3,14 @@ const u32 = (value) => Number(value) >>> 0;
 
 export const PORTS = {
   pc: { inputs: [{ id: "next", label: "siguiente PC", width: 32 }], outputs: [{ id: "value", label: "PC", width: 32 }] },
-  instructionMemory: { inputs: [{ id: "address", label: "direcciÃ³n", width: 32 }], outputs: [{ id: "instruction", label: "instrucciÃ³n", width: 32 }] },
+  instructionMemory: { inputs: [{ id: "address", label: "dirección", width: 32 }], outputs: [{ id: "instruction", label: "instrucción", width: 32 }] },
   fields: {
-    inputs: [{ id: "instruction", label: "instrucciÃ³n", width: 32 }],
+    inputs: [{ id: "instruction", label: "instrucción", width: 32 }],
     outputs: [
       { id: "opcode", label: "op", width: 6 }, { id: "rs", label: "rs", width: 5 },
       { id: "rt", label: "rt", width: 5 }, { id: "rd", label: "rd", width: 5 },
       { id: "immediate", label: "inmediato", width: 16 }, { id: "funct", label: "funct", width: 6 },
-      { id: "jumpIndex", label: "Ã­ndice salto", width: 26 },
+      { id: "jumpIndex", label: "índice salto", width: 26 },
     ],
   },
   registerFile: {
@@ -33,12 +33,12 @@ export const PORTS = {
   },
   aluControl: {
     inputs: [{ id: "aluOp", label: "ALUOp", width: 2 }, { id: "funct", label: "funct", width: 6 }],
-    outputs: [{ id: "operation", label: "operaciÃ³n", width: 4 }],
+    outputs: [{ id: "operation", label: "operación", width: 4 }],
   },
   mux2: {
     inputs: [
       { id: "a", label: "entrada A", width: "config" }, { id: "b", label: "entrada B", width: "config" },
-      { id: "select", label: "selecciÃ³n", width: 1 },
+      { id: "select", label: "selección", width: 1 },
     ],
     outputs: [{ id: "value", label: "salida", width: "config" }],
   },
@@ -50,21 +50,21 @@ export const PORTS = {
     outputs: [{ id: "result", label: "resultado", width: 32 }, { id: "zero", label: "Zero", width: 1 }],
   },
   branchAnd: { inputs: [{ id: "branch", label: "Branch", width: 1 }, { id: "zero", label: "Zero", width: 1 }], outputs: [{ id: "taken", label: "tomar rama", width: 1 }] },
-  jumpTarget: { inputs: [{ id: "index", label: "Ã­ndice", width: 26 }, { id: "pcPlus4", label: "PC + 4", width: 32 }], outputs: [{ id: "target", label: "destino", width: 32 }] },
+  jumpTarget: { inputs: [{ id: "index", label: "índice", width: 26 }, { id: "pcPlus4", label: "PC + 4", width: 32 }], outputs: [{ id: "target", label: "destino", width: 32 }] },
   dataMemory: {
     inputs: [
-      { id: "address", label: "direcciÃ³n", width: 32 }, { id: "writeData", label: "dato escritura", width: 32 },
+      { id: "address", label: "dirección", width: 32 }, { id: "writeData", label: "dato escritura", width: 32 },
       { id: "memRead", label: "MemRead", width: 1 }, { id: "memWrite", label: "MemWrite", width: 1 },
     ],
-    outputs: [{ id: "readData", label: "dato leÃ­do", width: 32 }],
+    outputs: [{ id: "readData", label: "dato leído", width: 32 }],
   },
   constant: { inputs: [], outputs: [{ id: "value", label: "constante", width: "config" }] },
   // Placeholders for the editor. getPortSpecs() resolves their configured pins.
   logicGate: { inputs: [{ id: "a", label: "entrada A", width: 1 }, { id: "b", label: "entrada B", width: 1 }], outputs: [{ id: "value", label: "salida", width: 1 }] },
   busSplitter: { inputs: [{ id: "value", label: "bus de entrada", width: "config" }], outputs: [] },
   busJoiner: { inputs: [], outputs: [{ id: "value", label: "bus de salida", width: "config" }] },
-  moduleInput: { inputs: [], outputs: [{ id: "value", label: "entrada del mÃ³dulo", width: "config" }] },
-  moduleOutput: { inputs: [{ id: "value", label: "salida del mÃ³dulo", width: "config" }], outputs: [] },
+  moduleInput: { inputs: [], outputs: [{ id: "value", label: "entrada del módulo", width: "config" }] },
+  moduleOutput: { inputs: [{ id: "value", label: "salida del módulo", width: "config" }], outputs: [] },
   module: { inputs: [], outputs: [] },
 };
 
@@ -73,7 +73,7 @@ export const PORTS = {
  * - graph.modules contains reusable definitions { id, name, inputs, outputs, nodes, wires }.
  * - A module node selects one with config.definitionId. Its pin IDs/widths match that interface.
  * - moduleInput/moduleOutput boundary nodes use config { portId, width }.
- * - bus nodes use config { width, segments }; segments[0] is the least-significant slice (LSBâ†’MSB).
+ * - bus nodes use config { width, segments }; segments[0] is the least-significant slice (LSB→MSB).
  */
 const GATE_OPERATIONS = new Set(["AND", "OR", "NOT", "NAND", "NOR", "XOR", "XNOR"]);
 const UNSAFE_SIGNAL_IDS = new Set(Object.getOwnPropertyNames(Object.prototype));
@@ -106,12 +106,12 @@ function segmentLayout(node) {
   let offset = 0;
   const layout = [];
   for (const segment of segments) {
-    if (!isSafeSignalId(segment?.id)) return { error: `${node.name || node.type}: el identificador de segmento Â«${segment?.id ?? ""}Â» no es vÃ¡lido o estÃ¡ reservado.` };
-    if (segment.id === "value") return { error: `${node.name || node.type}: Â«valueÂ» estÃ¡ reservado para el bus completo; nombra cada segmento por separado.` };
-    if (ids.has(segment.id)) return { error: `${node.name || node.type}: el segmento Â«${segment.id}Â» estÃ¡ repetido.` };
+    if (!isSafeSignalId(segment?.id)) return { error: `${node.name || node.type}: el identificador de segmento «${segment?.id ?? ""}» no es válido o está reservado.` };
+    if (segment.id === "value") return { error: `${node.name || node.type}: «value» está reservado para el bus completo; nombra cada segmento por separado.` };
+    if (ids.has(segment.id)) return { error: `${node.name || node.type}: el segmento «${segment.id}» está repetido.` };
     ids.add(segment.id);
     const width = Number(segment.width);
-    if (!Number.isInteger(width) || width < 1 || width > 32) return { error: `${node.name || node.type}: el ancho de Â«${segment.id}Â» debe estar entre 1 y 32 bits.` };
+    if (!Number.isInteger(width) || width < 1 || width > 32) return { error: `${node.name || node.type}: el ancho de «${segment.id}» debe estar entre 1 y 32 bits.` };
     layout.push({ ...segment, width, offset, high: offset + width - 1, low: offset });
     offset += width;
     if (offset > 32) return { error: `${node.name || node.type}: el ancho total del bus no puede superar 32 bits.` };
@@ -121,7 +121,7 @@ function segmentLayout(node) {
     return { error: `${node.name || node.type}: el ancho total del bus debe estar entre 1 y 32 bits.` };
   }
   if (offset !== configuredWidth) {
-    return { error: `${node.name || node.type}: los segmentos ordenados de menor a mayor bit (LSBâ†’MSB) suman ${offset} bits y deben sumar ${configuredWidth}.` };
+    return { error: `${node.name || node.type}: los segmentos ordenados de menor a mayor bit (LSB→MSB) suman ${offset} bits y deben sumar ${configuredWidth}.` };
   }
   return { width: configuredWidth, segments: layout };
 }
@@ -141,12 +141,12 @@ export function getPortSpecs(node, moduleDefinitions = []) {
     if (layout.error) return null;
     const segments = layout.segments.map((segment) => ({
       id: segment.id,
-      label: `${segment.label || segment.id} Â· bits [${segment.high}:${segment.low}]`,
+      label: `${segment.label || segment.id} · bits [${segment.high}:${segment.low}]`,
       width: segment.width,
     }));
     return node.type === "busSplitter"
       ? { inputs: [{ id: "value", label: `bus de entrada (${layout.width} bits)`, width: layout.width }], outputs: segments }
-      : { inputs: segments, outputs: [{ id: "value", label: `bus reunido (${layout.width} bits; LSBâ†’MSB)`, width: layout.width }] };
+      : { inputs: segments, outputs: [{ id: "value", label: `bus reunido (${layout.width} bits; LSB→MSB)`, width: layout.width }] };
   }
   if (node.type === "moduleInput") {
     const portId = String(config.portId || "entrada");
@@ -166,34 +166,34 @@ export function getPortSpecs(node, moduleDefinitions = []) {
 }
 
 export const NODE_INFO = {
-  pc: { title: "Contador de programa (PC)", icon: "PC", color: "violet", description: "Guarda la direcciÃ³n de la instrucciÃ³n actual. Al final del ciclo recibe la direcciÃ³n de la siguiente instrucciÃ³n.", instructions: "Participa en todas las instrucciones." },
-  instructionMemory: { title: "Memoria de instrucciones", icon: "ROM", color: "blue", description: "Busca la instrucciÃ³n situada en la direcciÃ³n que entrega el PC.", instructions: "Entrega cualquiera de las instrucciones cargadas." },
-  fields: { title: "Campos de instrucciÃ³n", icon: "IR", color: "cyan", description: "Separa la palabra de instrucciÃ³n en opcode, registros, inmediato, funciÃ³n e Ã­ndice de salto.", instructions: "Permite decodificar las diez instrucciones del simulador." },
-  registerFile: { title: "Banco de registros", icon: "REG", color: "teal", description: "Lee dos registros y puede escribir un resultado en un tercer registro. El registro $zero siempre contiene cero.", instructions: "Lee operandos de instrucciones R, addi, lw, sw y beq; escribe resultados cuando RegWrite estÃ¡ activo." },
-  control: { title: "Unidad de control", icon: "CTRL", color: "orange", description: "Interpreta el opcode y activa las seÃ±ales que dirigen la ruta de datos.", instructions: "Selecciona el recorrido para add, sub, and, or, slt, addi, lw, sw, beq y j." },
-  aluControl: { title: "Control de la ALU", icon: "ALU C", color: "orange", description: "Convierte ALUOp y el campo funct en la operaciÃ³n concreta de la ALU.", instructions: "Selecciona suma, resta, AND, OR o comparaciÃ³n con signo." },
-  mux2: { title: "Multiplexor 2:1", icon: "MUX", color: "pink", description: "Deja pasar una de dos entradas. La seÃ±al de selecciÃ³n elige A cuando vale 0 y B cuando vale 1.", instructions: "Se usa para escoger registro destino, operando, dato de escritura o siguiente PC." },
+  pc: { title: "Contador de programa (PC)", icon: "PC", color: "violet", description: "Guarda la dirección de la instrucción actual. Al final del ciclo recibe la dirección de la siguiente instrucción.", instructions: "Participa en todas las instrucciones." },
+  instructionMemory: { title: "Memoria de instrucciones", icon: "ROM", color: "blue", description: "Busca la instrucción situada en la dirección que entrega el PC.", instructions: "Entrega cualquiera de las instrucciones cargadas." },
+  fields: { title: "Campos de instrucción", icon: "IR", color: "cyan", description: "Separa la palabra de instrucción en opcode, registros, inmediato, función e índice de salto.", instructions: "Permite decodificar las diez instrucciones del simulador." },
+  registerFile: { title: "Banco de registros", icon: "REG", color: "teal", description: "Lee dos registros y puede escribir un resultado en un tercer registro. El registro $zero siempre contiene cero.", instructions: "Lee operandos de instrucciones R, addi, lw, sw y beq; escribe resultados cuando RegWrite está activo." },
+  control: { title: "Unidad de control", icon: "CTRL", color: "orange", description: "Interpreta el opcode y activa las señales que dirigen la ruta de datos.", instructions: "Selecciona el recorrido para add, sub, and, or, slt, addi, lw, sw, beq y j." },
+  aluControl: { title: "Control de la ALU", icon: "ALU C", color: "orange", description: "Convierte ALUOp y el campo funct en la operación concreta de la ALU.", instructions: "Selecciona suma, resta, AND, OR o comparación con signo." },
+  mux2: { title: "Multiplexor 2:1", icon: "MUX", color: "pink", description: "Deja pasar una de dos entradas. La señal de selección elige A cuando vale 0 y B cuando vale 1.", instructions: "Se usa para escoger registro destino, operando, dato de escritura o siguiente PC." },
   adder: { title: "Sumador de 32 bits", icon: "ADD", color: "blue", description: "Suma dos valores de 32 bits y entrega el resultado al siguiente bloque.", instructions: "Calcula PC + 4 y destinos de rama." },
-  signExtend: { title: "ExtensiÃ³n de signo", icon: "SEXT", color: "cyan", description: "AmplÃ­a el inmediato de 16 a 32 bits conservando su signo.", instructions: "Se usa en addi, lw, sw y beq." },
-  shiftLeft2: { title: "Desplazador a la izquierda", icon: "<< 2", color: "cyan", description: "Desplaza el valor dos posiciones a la izquierda, equivalente a multiplicarlo por cuatro.", instructions: "Alinea el desplazamiento de una rama a una direcciÃ³n de palabra." },
-  alu: { title: "Unidad aritmÃ©tico-lÃ³gica (ALU)", icon: "ALU", color: "amber", description: "Realiza operaciones aritmÃ©ticas y lÃ³gicas con dos operandos y genera la condiciÃ³n Zero.", instructions: "Ejecuta add, sub, and, or, slt, addi, lw, sw y la comparaciÃ³n de beq." },
-  branchAnd: { title: "LÃ³gica de rama", icon: "AND", color: "pink", description: "Activa el salto condicional cuando Branch y Zero valen 1.", instructions: "Decide si beq usa la direcciÃ³n de destino." },
-  jumpTarget: { title: "Formador de destino de salto", icon: "JUMP", color: "violet", description: "Combina el Ã­ndice de 26 bits con los cuatro bits superiores de PC + 4 y aÃ±ade dos ceros.", instructions: "Calcula el destino de j." },
+  signExtend: { title: "Extensión de signo", icon: "SEXT", color: "cyan", description: "Amplía el inmediato de 16 a 32 bits conservando su signo.", instructions: "Se usa en addi, lw, sw y beq." },
+  shiftLeft2: { title: "Desplazador a la izquierda", icon: "<< 2", color: "cyan", description: "Desplaza el valor dos posiciones a la izquierda, equivalente a multiplicarlo por cuatro.", instructions: "Alinea el desplazamiento de una rama a una dirección de palabra." },
+  alu: { title: "Unidad aritmético-lógica (ALU)", icon: "ALU", color: "amber", description: "Realiza operaciones aritméticas y lógicas con dos operandos y genera la condición Zero.", instructions: "Ejecuta add, sub, and, or, slt, addi, lw, sw y la comparación de beq." },
+  branchAnd: { title: "Lógica de rama", icon: "AND", color: "pink", description: "Activa el salto condicional cuando Branch y Zero valen 1.", instructions: "Decide si beq usa la dirección de destino." },
+  jumpTarget: { title: "Formador de destino de salto", icon: "JUMP", color: "violet", description: "Combina el índice de 26 bits con los cuatro bits superiores de PC + 4 y añade dos ceros.", instructions: "Calcula el destino de j." },
   dataMemory: { title: "Memoria de datos", icon: "RAM", color: "green", description: "Lee o escribe palabras de 32 bits usando direcciones de byte alineadas a cuatro bytes.", instructions: "Se activa con lw para leer y con sw para escribir." },
   constant: { title: "Constante", icon: "K", color: "slate", description: "Entrega un valor fijo configurable al resto del circuito.", instructions: "Puede usarse para valores como 4 en PC + 4." },
-  logicGate: { title: "Compuerta lÃ³gica", icon: "LOG", color: "cyan", description: "Aplica AND, OR, NOT, NAND, NOR, XOR o XNOR a seÃ±ales de un bit.", instructions: "NOT usa una entrada; las demÃ¡s operaciones usan dos." },
-  busSplitter: { title: "Divisor de bus", icon: "SPLIT", color: "blue", description: "Separa un bus en segmentos configurables, enumerados desde el bit menos significativo.", instructions: "Los segmentos se listan en orden LSBâ†’MSB y muestran el rango de bits." },
-  busJoiner: { title: "Reunidor de bus", icon: "JOIN", color: "blue", description: "Concatena segmentos para formar un bus. El primer segmento ocupa los bits menos significativos.", instructions: "Conecta segmentos en orden LSBâ†’MSB; las etiquetas muestran cada rango." },
-  moduleInput: { title: "Entrada de mÃ³dulo", icon: "IN", color: "teal", description: "Lleva una entrada declarada del mÃ³dulo al circuito interno.", instructions: "El identificador y ancho deben coincidir con la interfaz del mÃ³dulo." },
-  moduleOutput: { title: "Salida de mÃ³dulo", icon: "OUT", color: "teal", description: "Entrega a la interfaz del mÃ³dulo el valor conectado desde su circuito interno.", instructions: "El identificador y ancho deben coincidir con la interfaz del mÃ³dulo." },
-  module: { title: "MÃ³dulo reutilizable", icon: "MOD", color: "violet", description: "Instancia un mÃ³dulo combinacional definido por el usuario.", instructions: "Su interfaz proviene de la definiciÃ³n y puede contener mÃ³dulos anidados." },
+  logicGate: { title: "Compuerta lógica", icon: "LOG", color: "cyan", description: "Aplica AND, OR, NOT, NAND, NOR, XOR o XNOR a señales de un bit.", instructions: "NOT usa una entrada; las demás operaciones usan dos." },
+  busSplitter: { title: "Divisor de bus", icon: "SPLIT", color: "blue", description: "Separa un bus en segmentos configurables, enumerados desde el bit menos significativo.", instructions: "Los segmentos se listan en orden LSB→MSB y muestran el rango de bits." },
+  busJoiner: { title: "Reunidor de bus", icon: "JOIN", color: "blue", description: "Concatena segmentos para formar un bus. El primer segmento ocupa los bits menos significativos.", instructions: "Conecta segmentos en orden LSB→MSB; las etiquetas muestran cada rango." },
+  moduleInput: { title: "Entrada de módulo", icon: "IN", color: "teal", description: "Lleva una entrada declarada del módulo al circuito interno.", instructions: "El identificador y ancho deben coincidir con la interfaz del módulo." },
+  moduleOutput: { title: "Salida de módulo", icon: "OUT", color: "teal", description: "Entrega a la interfaz del módulo el valor conectado desde su circuito interno.", instructions: "El identificador y ancho deben coincidir con la interfaz del módulo." },
+  module: { title: "Módulo reutilizable", icon: "MOD", color: "violet", description: "Instancia un módulo combinacional definido por el usuario.", instructions: "Su interfaz proviene de la definición y puede contener módulos anidados." },
 };
 
 export const PALETTE = [
-  ["pc", "PC"], ["instructionMemory", "Memoria de instrucciones"], ["fields", "Campos de instrucciÃ³n"],
+  ["pc", "PC"], ["instructionMemory", "Memoria de instrucciones"], ["fields", "Campos de instrucción"],
   ["registerFile", "Banco de registros"], ["control", "Unidad de control"], ["aluControl", "Control de ALU"],
-  ["mux2", "Multiplexor 2:1"], ["adder", "Sumador"], ["signExtend", "ExtensiÃ³n de signo"],
-  ["shiftLeft2", "Desplazador << 2"], ["alu", "ALU"], ["branchAnd", "LÃ³gica AND de rama"],
+  ["mux2", "Multiplexor 2:1"], ["adder", "Sumador"], ["signExtend", "Extensión de signo"],
+  ["shiftLeft2", "Desplazador << 2"], ["alu", "ALU"], ["branchAnd", "Lógica AND de rama"],
   ["jumpTarget", "Formador de salto"], ["dataMemory", "Memoria de datos"], ["constant", "Constante"],
 ];
 
@@ -229,21 +229,21 @@ export function createDefaultGraph() {
     createNode("fields", 640, 390),
     createNode("control", 640, 40),
     createNode("registerFile", 950, 410),
-    createNode("mux2", 1110, 180, { name: "MUX Â· registro destino", config: { width: 5 } }),
+    createNode("mux2", 1110, 180, { name: "MUX · registro destino", config: { width: 5 } }),
     createNode("signExtend", 1100, 760),
     createNode("shiftLeft2", 1370, 800),
     createNode("aluControl", 1370, 550),
-    createNode("mux2", 1400, 340, { name: "MUX Â· operando ALU", config: { width: 32 } }),
+    createNode("mux2", 1400, 340, { name: "MUX · operando ALU", config: { width: 32 } }),
     createNode("alu", 1690, 380),
     createNode("dataMemory", 1990, 400),
-    createNode("mux2", 2260, 260, { name: "MUX Â· dato de escritura", config: { width: 32 } }),
-    createNode("adder", 340, 790, { name: "Sumador Â· PC + 4" }),
-    createNode("constant", 80, 830, { name: "Constante Â· 4", config: { width: 32, value: 4 } }),
-    createNode("adder", 1690, 810, { name: "Sumador Â· destino de rama" }),
+    createNode("mux2", 2260, 260, { name: "MUX · dato de escritura", config: { width: 32 } }),
+    createNode("adder", 340, 790, { name: "Sumador · PC + 4" }),
+    createNode("constant", 80, 830, { name: "Constante · 4", config: { width: 32, value: 4 } }),
+    createNode("adder", 1690, 810, { name: "Sumador · destino de rama" }),
     createNode("branchAnd", 1990, 790),
-    createNode("mux2", 2260, 560, { name: "MUX Â· rama", config: { width: 32 } }),
+    createNode("mux2", 2260, 560, { name: "MUX · rama", config: { width: 32 } }),
     createNode("jumpTarget", 1990, 40),
-    createNode("mux2", 2560, 470, { name: "MUX Â· siguiente PC", config: { width: 32 } }),
+    createNode("mux2", 2560, 470, { name: "MUX · siguiente PC", config: { width: 32 } }),
   ];
   const byName = Object.fromEntries(nodes.map((node) => [node.name, node.id]));
   const byType = (type, index = 0) => nodes.filter((node) => node.type === type)[index].id;
@@ -297,7 +297,7 @@ export function createDefaultGraph() {
 
 export function parseNumber(text) {
   const value = String(text ?? "").trim().replaceAll("_", "");
-  if (!value) throw new Error("Falta un valor numÃ©rico.");
+  if (!value) throw new Error("Falta un valor numérico.");
   let parsed;
   if (/^-?0x[\da-f]+$/i.test(value)) {
     const negative = value.startsWith("-");
@@ -308,7 +308,7 @@ export function parseNumber(text) {
   } else {
     parsed = Number(value);
   }
-  if (!Number.isSafeInteger(parsed)) throw new Error(`Â«${text}Â» no es un entero vÃ¡lido.`);
+  if (!Number.isSafeInteger(parsed)) throw new Error(`«${text}» no es un entero válido.`);
   return parsed;
 }
 
@@ -326,7 +326,7 @@ const REGISTERS = (() => {
 
 function parseRegister(value, line) {
   const register = REGISTERS.get(value.trim().toLowerCase());
-  if (register === undefined) throw new Error(`LÃ­nea ${line}: registro no reconocido Â«${value.trim()}Â».`);
+  if (register === undefined) throw new Error(`Línea ${line}: registro no reconocido «${value.trim()}».`);
   return register;
 }
 
@@ -335,9 +335,9 @@ function signedImmediate(value, line) {
   try {
     parsed = parseNumber(value);
   } catch (error) {
-    throw new Error(`LÃ­nea ${line}: inmediato no vÃ¡lido. ${error.message}`);
+    throw new Error(`Línea ${line}: inmediato no válido. ${error.message}`);
   }
-  if (parsed < -32768 || parsed > 32767) throw new Error(`LÃ­nea ${line}: el inmediato debe estar entre -32768 y 32767.`);
+  if (parsed < -32768 || parsed > 32767) throw new Error(`Línea ${line}: el inmediato debe estar entre -32768 y 32767.`);
   return parsed & 0xffff;
 }
 
@@ -354,7 +354,7 @@ export function assembleProgram(source, startAddress) {
     const labelPattern = /^([\w.$]+):/;
     let match = text.match(labelPattern);
     while (match) {
-      if (labels.has(match[1])) throw new Error(`LÃ­nea ${index + 1}: etiqueta repetida Â«${match[1]}Â».`);
+      if (labels.has(match[1])) throw new Error(`Línea ${index + 1}: etiqueta repetida «${match[1]}».`);
       labels.set(match[1], address);
       text = text.slice(match[0].length).trim();
       if (!text) return;
@@ -369,8 +369,8 @@ export function assembleProgram(source, startAddress) {
     const mnemonic = mnemonicRaw.toLowerCase();
     const operands = operandParts.join(" ").split(",").map((part) => part.trim());
     const need = (count) => {
-      if (operands.some((operand) => !operand)) throw new Error(`LÃ­nea ${line}: hay un operando vacÃ­o en ${mnemonic}.`);
-      if (operands.length !== count) throw new Error(`LÃ­nea ${line}: ${mnemonic} requiere ${count} operandos.`);
+      if (operands.some((operand) => !operand)) throw new Error(`Línea ${line}: hay un operando vacío en ${mnemonic}.`);
+      if (operands.length !== count) throw new Error(`Línea ${line}: ${mnemonic} requiere ${count} operandos.`);
     };
     let encoding = 0;
     let detail = { mnemonic, operands, sourceLine: line };
@@ -391,7 +391,7 @@ export function assembleProgram(source, startAddress) {
       need(2);
       const rt = parseRegister(operands[0], line);
       const memoryOperand = operands[1].match(/^(-?(?:0x[\da-f_]+|0b[01_]+|\d[\d_]*))?\s*\(\s*(\$[\w]+)\s*\)$/i);
-      if (!memoryOperand) throw new Error(`LÃ­nea ${line}: usa el formato ${mnemonic} $rt, desplazamiento($base).`);
+      if (!memoryOperand) throw new Error(`Línea ${line}: usa el formato ${mnemonic} $rt, desplazamiento($base).`);
       const rs = parseRegister(memoryOperand[2], line);
       const immediate = signedImmediate(memoryOperand[1] || "0", line);
       const opcode = mnemonic === "lw" ? 35 : 43;
@@ -402,23 +402,23 @@ export function assembleProgram(source, startAddress) {
       const rs = parseRegister(operands[0], line);
       const rt = parseRegister(operands[1], line);
       const target = labels.get(operands[2]);
-      if (target === undefined) throw new Error(`LÃ­nea ${line}: no se encontrÃ³ la etiqueta Â«${operands[2]}Â».`);
+      if (target === undefined) throw new Error(`Línea ${line}: no se encontró la etiqueta «${operands[2]}».`);
       const delta = (u32(target) - u32(pc + 4)) | 0;
-      if (delta % 4 !== 0) throw new Error(`LÃ­nea ${line}: el destino de rama debe estar alineado a 4 bytes.`);
+      if (delta % 4 !== 0) throw new Error(`Línea ${line}: el destino de rama debe estar alineado a 4 bytes.`);
       const offset = delta / 4;
-      if (offset < -32768 || offset > 32767) throw new Error(`LÃ­nea ${line}: el destino de rama estÃ¡ fuera de alcance.`);
+      if (offset < -32768 || offset > 32767) throw new Error(`Línea ${line}: el destino de rama está fuera de alcance.`);
       encoding = ((4 << 26) | (rs << 21) | (rt << 16) | (offset & 0xffff)) >>> 0;
       detail = { ...detail, rs, rt, immediate: offset & 0xffff, target };
     } else if (mnemonic === "j") {
       need(1);
       const target = labels.get(operands[0]);
-      if (target === undefined) throw new Error(`LÃ­nea ${line}: no se encontrÃ³ la etiqueta Â«${operands[0]}Â».`);
-      if ((target & 3) !== 0 || (target >>> 28) !== (u32(pc + 4) >>> 28)) throw new Error(`LÃ­nea ${line}: el destino de j no es vÃ¡lido para esta regiÃ³n MIPS32.`);
+      if (target === undefined) throw new Error(`Línea ${line}: no se encontró la etiqueta «${operands[0]}».`);
+      if ((target & 3) !== 0 || (target >>> 28) !== (u32(pc + 4) >>> 28)) throw new Error(`Línea ${line}: el destino de j no es válido para esta región MIPS32.`);
       const index = (target >>> 2) & 0x03ffffff;
       encoding = ((2 << 26) | index) >>> 0;
       detail = { ...detail, index, target };
     } else {
-      throw new Error(`LÃ­nea ${line}: instrucciÃ³n Â«${mnemonicRaw}Â» no admitida.`);
+      throw new Error(`Línea ${line}: instrucción «${mnemonicRaw}» no admitida.`);
     }
     return { address: pc, encoding, ...detail, text };
   });
@@ -435,13 +435,13 @@ export function parseInitialState(pcText, registerText, memoryText) {
     const line = raw.replace(/#.*/, "").trim();
     if (!line) return;
     const match = line.match(/^([^=\s]+)\s*=\s*(.+)$/);
-    if (!match) throw new Error(`Registro, lÃ­nea ${index + 1}: usa $t0 = 5.`);
+    if (!match) throw new Error(`Registro, línea ${index + 1}: usa $t0 = 5.`);
     const register = parseRegister(match[1], index + 1);
-    if (register === 0) throw new Error(`Registro, lÃ­nea ${index + 1}: $zero siempre vale 0 y no se puede modificar.`);
+    if (register === 0) throw new Error(`Registro, línea ${index + 1}: $zero siempre vale 0 y no se puede modificar.`);
     try {
       registers[register] = u32(parseNumber(match[2]));
     } catch (error) {
-      throw new Error(`Registro, lÃ­nea ${index + 1}: ${error.message}`);
+      throw new Error(`Registro, línea ${index + 1}: ${error.message}`);
     }
   });
   const memory = {};
@@ -449,16 +449,16 @@ export function parseInitialState(pcText, registerText, memoryText) {
     const line = raw.replace(/#.*/, "").trim();
     if (!line) return;
     const match = line.match(/^([^=\s]+)\s*=\s*(.+)$/);
-    if (!match) throw new Error(`Memoria, lÃ­nea ${index + 1}: usa 0x10010000 = 12.`);
+    if (!match) throw new Error(`Memoria, línea ${index + 1}: usa 0x10010000 = 12.`);
     let address;
     let value;
     try {
       address = u32(parseNumber(match[1]));
       value = u32(parseNumber(match[2]));
     } catch (error) {
-      throw new Error(`Memoria, lÃ­nea ${index + 1}: ${error.message}`);
+      throw new Error(`Memoria, línea ${index + 1}: ${error.message}`);
     }
-    if ((address & 3) !== 0) throw new Error(`Memoria, lÃ­nea ${index + 1}: la direcciÃ³n debe estar alineada a 4 bytes.`);
+    if ((address & 3) !== 0) throw new Error(`Memoria, línea ${index + 1}: la dirección debe estar alineada a 4 bytes.`);
     memory[address] = value;
   });
   return { pc, registers, memory };
@@ -679,8 +679,8 @@ function validatePortList(ports, label) {
   if (!Array.isArray(ports)) return `${label}: define una lista de puertos.`;
   const ids = new Set();
   for (const port of ports) {
-    if (!isSafeSignalId(port?.id)) return `${label}: el identificador Â«${port?.id ?? ""}Â» no es vÃ¡lido o estÃ¡ reservado.`;
-    if (ids.has(port.id)) return `${label}: el puerto Â«${port.id}Â» estÃ¡ repetido.`;
+    if (!isSafeSignalId(port?.id)) return `${label}: el identificador «${port?.id ?? ""}» no es válido o está reservado.`;
+    if (ids.has(port.id)) return `${label}: el puerto «${port.id}» está repetido.`;
     ids.add(port.id);
     const width = Number(port.width);
     if (!Number.isInteger(width) || width < 1 || width > 32) return `${label}.${port.id}: el ancho debe ser un entero entre 1 y 32 bits.`;
@@ -689,16 +689,16 @@ function validatePortList(ports, label) {
 }
 
 function validateModuleInterface(definition) {
-  if (!definition?.id || typeof definition.id !== "string") return "La definiciÃ³n del mÃ³dulo necesita un identificador.";
-  if (!definition.name || typeof definition.name !== "string") return `El mÃ³dulo ${definition.id} necesita un nombre.`;
-  const inputError = validatePortList(definition.inputs, `Entradas del mÃ³dulo ${definition.name}`);
+  if (!definition?.id || typeof definition.id !== "string") return "La definición del módulo necesita un identificador.";
+  if (!definition.name || typeof definition.name !== "string") return `El módulo ${definition.id} necesita un nombre.`;
+  const inputError = validatePortList(definition.inputs, `Entradas del módulo ${definition.name}`);
   if (inputError) return inputError;
-  const outputError = validatePortList(definition.outputs, `Salidas del mÃ³dulo ${definition.name}`);
+  const outputError = validatePortList(definition.outputs, `Salidas del módulo ${definition.name}`);
   if (outputError) return outputError;
-  if (definition.outputs.length === 0) return `Salidas del mÃ³dulo ${definition.name}: define al menos una salida vÃ¡lida.`;
+  if (definition.outputs.length === 0) return `Salidas del módulo ${definition.name}: define al menos una salida válida.`;
   const inputIds = new Set(definition.inputs.map((port) => port.id));
   const ambiguous = definition.outputs.find((port) => inputIds.has(port.id));
-  return ambiguous ? `El identificador Â«${ambiguous.id}Â» no puede repetirse entre una entrada y una salida del mÃ³dulo.` : null;
+  return ambiguous ? `El identificador «${ambiguous.id}» no puede repetirse entre una entrada y una salida del módulo.` : null;
 }
 
 function validateNodeConfiguration(node, moduleDefinitions, ownerDefinition) {
@@ -707,25 +707,25 @@ function validateNodeConfiguration(node, moduleDefinitions, ownerDefinition) {
     if (!Number.isInteger(width) || width < 1 || width > 32) return `${node.name}: el ancho configurado debe ser un entero entre 1 y 32 bits.`;
   }
   if (node.type === "logicGate" && !GATE_OPERATIONS.has(normalizedOperation(node))) {
-    return `${node.name}: operaciÃ³n desconocida. Usa AND, OR, NOT, NAND, NOR, XOR o XNOR.`;
+    return `${node.name}: operación desconocida. Usa AND, OR, NOT, NAND, NOR, XOR o XNOR.`;
   }
   if (node.type === "busSplitter" || node.type === "busJoiner") {
     return segmentLayout(node).error || null;
   }
   if (node.type === "module") {
     const definition = findModuleDefinition(moduleDefinitions, node.config?.definitionId);
-    if (!definition) return `${node.name}: no se encuentra la definiciÃ³n Â«${node.config?.definitionId || "(vacÃ­a)"}Â».`;
+    if (!definition) return `${node.name}: no se encuentra la definición «${node.config?.definitionId || "(vacía)"}».`;
     return validateModuleInterface(definition);
   }
   if (node.type === "moduleInput" || node.type === "moduleOutput") {
-    if (!ownerDefinition) return `${node.name}: los puertos de frontera solo pueden usarse dentro de una definiciÃ³n de mÃ³dulo.`;
+    if (!ownerDefinition) return `${node.name}: los puertos de frontera solo pueden usarse dentro de una definición de módulo.`;
     const isInput = node.type === "moduleInput";
     const ports = isInput ? ownerDefinition.inputs : ownerDefinition.outputs;
     const direction = isInput ? "entrada" : "salida";
     const declared = ports.find((port) => port.id === node.config?.portId);
-    if (!declared) return `${node.name}: Â«${node.config?.portId || "(vacÃ­o)"}Â» no estÃ¡ declarada como ${direction} del mÃ³dulo.`;
+    if (!declared) return `${node.name}: «${node.config?.portId || "(vacío)"}» no está declarada como ${direction} del módulo.`;
     if (Number(node.config?.width) !== Number(declared.width)) {
-      return `${node.name}: el ancho (${node.config?.width ?? "sin definir"}) no coincide con los ${declared.width} bits de Â«${declared.label || declared.id}Â».`;
+      return `${node.name}: el ancho (${node.config?.width ?? "sin definir"}) no coincide con los ${declared.width} bits de «${declared.label || declared.id}».`;
     }
   }
   return null;
@@ -733,32 +733,32 @@ function validateNodeConfiguration(node, moduleDefinitions, ownerDefinition) {
 
 function validateGraph(graph, moduleDefinitions = graph?.modules || [], options = {}) {
   if (!graph || !Array.isArray(graph.nodes) || !Array.isArray(graph.wires)) {
-    return "El circuito no tiene una lista vÃ¡lida de bloques y conexiones.";
+    return "El circuito no tiene una lista válida de bloques y conexiones.";
   }
   const definitions = moduleList(moduleDefinitions);
   const definitionIds = new Set();
   for (const definition of definitions) {
-    if (!definition?.id || definitionIds.has(definition.id)) return "Las definiciones de mÃ³dulos deben tener identificadores Ãºnicos.";
+    if (!definition?.id || definitionIds.has(definition.id)) return "Las definiciones de módulos deben tener identificadores únicos.";
     definitionIds.add(definition.id);
   }
   const byId = new Map();
   for (const node of graph.nodes) {
-    if (!node?.id || typeof node.id !== "string") return "Hay un bloque sin identificador vÃ¡lido.";
-    if (byId.has(node.id)) return `Hay mÃ¡s de un bloque con el identificador Â«${node.id}Â».`;
+    if (!node?.id || typeof node.id !== "string") return "Hay un bloque sin identificador válido.";
+    if (byId.has(node.id)) return `Hay más de un bloque con el identificador «${node.id}».`;
     const configError = validateNodeConfiguration(node, definitions, options.moduleDefinition);
     if (configError) return configError;
-    if (!getPortSpecs(node, definitions)) return `El bloque Â«${node.name || node.id}Â» tiene un tipo o configuraciÃ³n de puertos desconocida.`;
+    if (!getPortSpecs(node, definitions)) return `El bloque «${node.name || node.id}» tiene un tipo o configuración de puertos desconocida.`;
     byId.set(node.id, node);
     const specs = getPortSpecs(node, definitions);
     for (const [direction, ports] of [["entrada", specs.inputs], ["salida", specs.outputs]]) {
-      if (!Array.isArray(ports)) return `${node.name || node.id}: lista de ${direction} no vÃ¡lida.`;
+      if (!Array.isArray(ports)) return `${node.name || node.id}: lista de ${direction} no válida.`;
       const ids = new Set();
       for (const port of ports) {
         if (!port?.id || typeof port.id !== "string") return `${node.name || node.id}: hay un puerto de ${direction} sin identificador.`;
-        if (ids.has(port.id)) return `${node.name || node.id}: el puerto de ${direction} Â«${port.id}Â» estÃ¡ repetido.`;
+        if (ids.has(port.id)) return `${node.name || node.id}: el puerto de ${direction} «${port.id}» está repetido.`;
         ids.add(port.id);
         const width = resolveWidth(node, port.id, definitions);
-        if (!Number.isInteger(width) || width < 1 || width > 32) return `${node.name || node.id}.${port.label || port.id}: ancho de seÃ±al no vÃ¡lido.`;
+        if (!Number.isInteger(width) || width < 1 || width > 32) return `${node.name || node.id}.${port.label || port.id}: ancho de señal no válido.`;
       }
     }
   }
@@ -766,25 +766,25 @@ function validateGraph(graph, moduleDefinitions = graph?.modules || [], options 
   const incoming = new Map();
   const wireIds = new Set();
   for (const wire of graph.wires) {
-    if (!wire?.id || typeof wire.id !== "string") return "Hay una conexiÃ³n sin identificador vÃ¡lido.";
-    if (wireIds.has(wire.id)) return `Hay mÃ¡s de una conexiÃ³n con el identificador Â«${wire.id}Â».`;
+    if (!wire?.id || typeof wire.id !== "string") return "Hay una conexión sin identificador válido.";
+    if (wireIds.has(wire.id)) return `Hay más de una conexión con el identificador «${wire.id}».`;
     wireIds.add(wire.id);
     const source = byId.get(wire.from);
     const target = byId.get(wire.to);
-    if (!source || !target) return `La conexiÃ³n ${wire.id} apunta a un bloque que ya no existe.`;
+    if (!source || !target) return `La conexión ${wire.id} apunta a un bloque que ya no existe.`;
     const output = getPortSpecs(source, definitions).outputs.find((port) => port.id === wire.fromPort);
     const input = getPortSpecs(target, definitions).inputs.find((port) => port.id === wire.toPort);
-    if (!output) return `La conexiÃ³n ${wire.id} usa una salida desconocida en ${source.name}.`;
-    if (!input) return `La conexiÃ³n ${wire.id} usa una entrada desconocida en ${target.name}.`;
+    if (!output) return `La conexión ${wire.id} usa una salida desconocida en ${source.name}.`;
+    if (!input) return `La conexión ${wire.id} usa una entrada desconocida en ${target.name}.`;
     const outWidth = resolveWidth(source, wire.fromPort, definitions);
     const inWidth = resolveWidth(target, wire.toPort, definitions);
-    if (!Number.isInteger(outWidth) || outWidth < 1 || outWidth > 32) return `${source.name}.${output.label} tiene un ancho de seÃ±al no vÃ¡lido.`;
-    if (!Number.isInteger(inWidth) || inWidth < 1 || inWidth > 32) return `${target.name}.${input.label} tiene un ancho de seÃ±al no vÃ¡lido.`;
+    if (!Number.isInteger(outWidth) || outWidth < 1 || outWidth > 32) return `${source.name}.${output.label} tiene un ancho de señal no válido.`;
+    if (!Number.isInteger(inWidth) || inWidth < 1 || inWidth > 32) return `${target.name}.${input.label} tiene un ancho de señal no válido.`;
     if (outWidth !== inWidth) {
-      return `ConexiÃ³n invÃ¡lida: ${source.name}.${output.label} (${outWidth} bits) no coincide con ${target.name}.${input.label} (${inWidth} bits).`;
+      return `Conexión inválida: ${source.name}.${output.label} (${outWidth} bits) no coincide con ${target.name}.${input.label} (${inWidth} bits).`;
     }
     const key = portKey(target.id, wire.toPort);
-    if (incoming.has(key)) return `La entrada ${target.name}.${input.label} recibe mÃ¡s de una seÃ±al.`;
+    if (incoming.has(key)) return `La entrada ${target.name}.${input.label} recibe más de una señal.`;
     incoming.set(key, wire);
   }
   return { byId, incoming };
@@ -796,12 +796,12 @@ function addDemandValue(map, key, value) {
 }
 
 function traceModuleOutputs(definition, definitions, requestedOutputIds, moduleStack = []) {
-  if (!definition?.id) return { error: "La definiciÃ³n de mÃ³dulo no tiene identificador." };
+  if (!definition?.id) return { error: "La definición de módulo no tiene identificador." };
   if (moduleStack.includes(definition.id)) {
-    return { error: `Dependencia circular entre mÃ³dulos: ${[...moduleStack, definition.id].join(" â†’ ")}.` };
+    return { error: `Dependencia circular entre módulos: ${[...moduleStack, definition.id].join(" → ")}.` };
   }
   if (!Array.isArray(definition.nodes) || !Array.isArray(definition.wires)) {
-    return { error: `El mÃ³dulo ${definition.name || definition.id} necesita listas de componentes y conexiones.` };
+    return { error: `El módulo ${definition.name || definition.id} necesita listas de componentes y conexiones.` };
   }
   const path = [...moduleStack, definition.id];
   const byId = new Map(definition.nodes.map((node) => [node.id, node]));
@@ -818,19 +818,19 @@ function traceModuleOutputs(definition, definitions, requestedOutputIds, moduleS
   function traceInput(nodeIdValue, inputId) {
     addDemandValue(demand.nodeInputs, nodeIdValue, inputId);
     const wire = incoming.get(portKey(nodeIdValue, inputId));
-    if (!wire) return { error: `MÃ³dulo ${definition.name}: falta conectar la entrada Â«${inputId}Â» de ${byId.get(nodeIdValue)?.name || nodeIdValue}.` };
+    if (!wire) return { error: `Módulo ${definition.name}: falta conectar la entrada «${inputId}» de ${byId.get(nodeIdValue)?.name || nodeIdValue}.` };
     return traceOutput(wire.from, wire.fromPort);
   }
 
   function traceOutput(nodeIdValue, outputId) {
     const key = portKey(nodeIdValue, outputId);
-    if (visiting.has(key)) return { error: `MÃ³dulo ${definition.name}: hay un ciclo combinacional en la seÃ±al ${key}.` };
+    if (visiting.has(key)) return { error: `Módulo ${definition.name}: hay un ciclo combinacional en la señal ${key}.` };
     if (visited.has(key)) return null;
     const node = byId.get(nodeIdValue);
-    if (!node) return { error: `MÃ³dulo ${definition.name}: la seÃ±al ${key} parte de un bloque inexistente.` };
+    if (!node) return { error: `Módulo ${definition.name}: la señal ${key} parte de un bloque inexistente.` };
     const specs = getPortSpecs(node, definitions);
     if (!specs?.outputs.some((port) => port.id === outputId)) {
-      return { error: `MÃ³dulo ${definition.name}: ${node.name || node.id} no tiene una salida Â«${outputId}Â».` };
+      return { error: `Módulo ${definition.name}: ${node.name || node.id} no tiene una salida «${outputId}».` };
     }
     visiting.add(key);
     addDemandValue(demand.nodeOutputs, nodeIdValue, outputId);
@@ -861,9 +861,9 @@ function traceModuleOutputs(definition, definitions, requestedOutputIds, moduleS
 
   for (const outputId of requestedOutputIds) {
     const port = definition.outputs?.find((item) => item.id === outputId);
-    if (!port) return { error: `MÃ³dulo ${definition.name}: salida desconocida Â«${outputId}Â».` };
+    if (!port) return { error: `Módulo ${definition.name}: salida desconocida «${outputId}».` };
     const boundaries = definition.nodes.filter((node) => node.type === "moduleOutput" && node.config?.portId === outputId);
-    if (boundaries.length !== 1) return { error: `MÃ³dulo ${definition.name}: debe existir exactamente un puerto de frontera para la salida Â«${port.label || port.id}Â».` };
+    if (boundaries.length !== 1) return { error: `Módulo ${definition.name}: debe existir exactamente un puerto de frontera para la salida «${port.label || port.id}».` };
     const error = traceInput(boundaries[0].id, "value");
     if (error) return error;
   }
@@ -908,23 +908,23 @@ function dependencyOrder(nodeIds, byId, incoming, moduleDefinitions) {
   }
   return order.length === nodeSet.size
     ? { order }
-    : { error: "Hay un ciclo de seÃ±ales combinacionales. Revisa las conexiones del circuito." };
+    : { error: "Hay un ciclo de señales combinacionales. Revisa las conexiones del circuito." };
 }
 
 function prepareModuleDefinition(definition, definitions, moduleStack = []) {
-  if (!definition?.id) return { error: "La definiciÃ³n de mÃ³dulo no tiene identificador." };
+  if (!definition?.id) return { error: "La definición de módulo no tiene identificador." };
   if (moduleStack.includes(definition.id)) {
-    return { error: `Dependencia circular entre mÃ³dulos: ${[...moduleStack, definition.id].join(" â†’ ")}.` };
+    return { error: `Dependencia circular entre módulos: ${[...moduleStack, definition.id].join(" → ")}.` };
   }
   const interfaceError = validateModuleInterface(definition);
   if (interfaceError) return { error: interfaceError };
   if (!Array.isArray(definition.nodes) || !Array.isArray(definition.wires)) {
-    return { error: `El mÃ³dulo ${definition.name} necesita listas de componentes y conexiones.` };
+    return { error: `El módulo ${definition.name} necesita listas de componentes y conexiones.` };
   }
   const combinationalOnly = new Set(["pc", "instructionMemory", "registerFile", "dataMemory"]);
   for (const node of definition.nodes) {
     if (combinationalOnly.has(node?.type)) {
-      return { error: `${node.name || node.type}: los mÃ³dulos reutilizables deben ser combinacionales y no pueden contener estado o memoria.` };
+      return { error: `${node.name || node.type}: los módulos reutilizables deben ser combinacionales y no pueden contener estado o memoria.` };
     }
   }
 
@@ -952,25 +952,25 @@ function prepareModuleDefinition(definition, definitions, moduleStack = []) {
     }
     for (const port of getPortSpecs(node, definitions).inputs) {
       if (!structure.incoming.has(portKey(node.id, port.id))) {
-        return { error: `MÃ³dulo ${definition.name}: falta conectar ${node.name}.${port.label}.` };
+        return { error: `Módulo ${definition.name}: falta conectar ${node.name}.${port.label}.` };
       }
     }
   }
 
   for (const port of definition.inputs) {
     if ((inputBoundaries.get(port.id) || []).length !== 1) {
-      return { error: `MÃ³dulo ${definition.name}: debe existir exactamente un puerto de frontera para la entrada Â«${port.label || port.id}Â».` };
+      return { error: `Módulo ${definition.name}: debe existir exactamente un puerto de frontera para la entrada «${port.label || port.id}».` };
     }
   }
   for (const port of definition.outputs) {
     if ((outputBoundaries.get(port.id) || []).length !== 1) {
-      return { error: `MÃ³dulo ${definition.name}: debe existir exactamente un puerto de frontera para la salida Â«${port.label || port.id}Â».` };
+      return { error: `Módulo ${definition.name}: debe existir exactamente un puerto de frontera para la salida «${port.label || port.id}».` };
     }
   }
 
   const ids = definition.nodes.map((node) => node.id);
   const sorted = dependencyOrder(ids, structure.byId, structure.incoming, definitions);
-  if (sorted.error) return { error: `MÃ³dulo ${definition.name}: ${sorted.error}` };
+  if (sorted.error) return { error: `Módulo ${definition.name}: ${sorted.error}` };
   return {
     definition,
     byId: structure.byId,
@@ -986,7 +986,7 @@ export function validateModuleDefinition(definition, definitions = []) {
   if (definition) moduleDefinitions.push(definition);
   const ids = new Set();
   for (const item of moduleDefinitions) {
-    if (!item?.id || ids.has(item.id)) return { valid: false, error: "Las definiciones de mÃ³dulos deben tener identificadores Ãºnicos." };
+    if (!item?.id || ids.has(item.id)) return { valid: false, error: "Las definiciones de módulos deben tener identificadores únicos." };
     ids.add(item.id);
   }
   const prepared = prepareModuleDefinition(definition, moduleDefinitions, []);
@@ -1048,16 +1048,16 @@ function evaluateModuleDefinition(definition, externalInputs, context, requested
     const demandedOutputs = demand.nodeOutputs.get(id) || new Set();
     for (const port of specs.inputs) {
       if (!demandedInputs.has(port.id)) continue;
-      if (nodeSignals[id].inputs[port.id] == null) return { error: `MÃ³dulo ${definition.name}: no llega seÃ±al a ${node.name}.${port.label}.` };
+      if (nodeSignals[id].inputs[port.id] == null) return { error: `Módulo ${definition.name}: no llega señal a ${node.name}.${port.label}.` };
     }
     for (const port of specs.outputs) {
       if (!demandedOutputs.has(port.id)) continue;
       const value = nodeSignals[id].outputs[port.id];
-      if (value == null) return { error: `MÃ³dulo ${definition.name}: ${node.name}.${port.label} no produce una seÃ±al vÃ¡lida.` };
+      if (value == null) return { error: `Módulo ${definition.name}: ${node.name}.${port.label} no produce una señal válida.` };
       const width = resolveWidth(node, port.id, context.moduleDefinitions);
       const maxValue = width === 32 ? 0xffffffff : (2 ** width) - 1;
       if (!Number.isInteger(value) || value < 0 || value > maxValue) {
-        return { error: `MÃ³dulo ${definition.name}: ${node.name}.${port.label} excede los ${width} bits.` };
+        return { error: `Módulo ${definition.name}: ${node.name}.${port.label} excede los ${width} bits.` };
       }
     }
   }
@@ -1080,9 +1080,9 @@ function evaluateModuleDefinition(definition, externalInputs, context, requested
 }
 
 export function stepCircuit(graph, program, runtime) {
-  if (!program?.instructions?.length) return { error: "Carga un programa ensamblador antes de iniciar la simulaciÃ³n." };
+  if (!program?.instructions?.length) return { error: "Carga un programa ensamblador antes de iniciar la simulación." };
   if (!Array.isArray(program.instructions) || !(program.byAddress instanceof Map)) {
-    return { error: "El programa ensamblado no tiene una tabla de instrucciones vÃ¡lida." };
+    return { error: "El programa ensamblado no tiene una tabla de instrucciones válida." };
   }
   const moduleDefinitions = moduleList(graph?.modules);
   const validation = validateGraph(graph, moduleDefinitions);
@@ -1092,7 +1092,7 @@ export function stepCircuit(graph, program, runtime) {
   if (!runtime || !Number.isFinite(runtime.pc) || !Number.isInteger(runtime.cycles)
     || !Array.isArray(runtime.registers) || runtime.registers.length !== 32
     || !runtime.memory || typeof runtime.memory !== "object") {
-    return { error: "El estado inicial del simulador estÃ¡ incompleto o no es vÃ¡lido." };
+    return { error: "El estado inicial del simulador está incompleto o no es válido." };
   }
 
   const roles = graph.roles || {};
@@ -1104,8 +1104,8 @@ export function stepCircuit(graph, program, runtime) {
   };
   for (const [role, [type, label]] of Object.entries(requiredRoles)) {
     const node = byId.get(roles[role]);
-    if (!node) return { error: `Falta el bloque principal Â«${label}Â».` };
-    if (node.type !== type) return { error: `El bloque asignado como Â«${label}Â» no es del tipo correcto.` };
+    if (!node) return { error: `Falta el bloque principal «${label}».` };
+    if (node.type !== type) return { error: `El bloque asignado como «${label}» no es del tipo correcto.` };
   }
 
   const sinkKeys = [
@@ -1154,7 +1154,7 @@ export function stepCircuit(graph, program, runtime) {
   for (const id of active) {
     const node = byId.get(id);
     for (const port of getPortSpecs(node, moduleDefinitions)?.inputs || []) {
-      if (!incoming.has(portKey(id, port.id))) return { error: `Falta una conexiÃ³n en ${node.name}.${port.label}.` };
+      if (!incoming.has(portKey(id, port.id))) return { error: `Falta una conexión en ${node.name}.${port.label}.` };
     }
   }
   const sorted = dependencyOrder([...active], byId, incoming, moduleDefinitions);
@@ -1203,10 +1203,10 @@ export function stepCircuit(graph, program, runtime) {
 
   const fetchedAddress = nodeSignals[roles.instructionMemory]?.inputs?.address;
   const fetchedInstructionWord = nodeSignals[roles.instructionMemory]?.outputs?.instruction;
-  if (fetchedAddress == null) return { error: "La memoria de instrucciones no recibe una seÃ±al de direcciÃ³n." };
-  if (fetchedInstructionWord == null) return { done: true, reason: `La memoria de instrucciones no contiene cÃ³digo en ${formatAddress(fetchedAddress)}.` };
+  if (fetchedAddress == null) return { error: "La memoria de instrucciones no recibe una señal de dirección." };
+  if (fetchedInstructionWord == null) return { done: true, reason: `La memoria de instrucciones no contiene código en ${formatAddress(fetchedAddress)}.` };
   const currentInstruction = program.byAddress.get(u32(fetchedAddress));
-  if (!currentInstruction) return { error: `La palabra de ${formatAddress(fetchedAddress)} no corresponde a una instrucciÃ³n del programa cargado.` };
+  if (!currentInstruction) return { error: `La palabra de ${formatAddress(fetchedAddress)} no corresponde a una instrucción del programa cargado.` };
 
   // A connected port is not enough: it must carry a real value this cycle.
   // Check after detecting end-of-program so an empty fetch still stops normally.
@@ -1218,12 +1218,12 @@ export function stepCircuit(graph, program, runtime) {
       if (isSequentialBoundaryInput(node, port.id)) continue;
       if (node.type === "module" && !activeModuleInputs.get(id)?.has(port.id)) continue;
       const value = signals.inputs[port.id];
-      if (value == null) return { error: `No llega una seÃ±al vÃ¡lida a ${node.name}.${port.label}. Revisa la conexiÃ³n y su origen.` };
+      if (value == null) return { error: `No llega una señal válida a ${node.name}.${port.label}. Revisa la conexión y su origen.` };
     }
     for (const port of specs.outputs) {
       if (node.type === "module" && !requiredModuleOutputs.get(id)?.has(port.id)) continue;
       const value = signals.outputs[port.id];
-      if (value == null) return { error: `${node.name}.${port.label} no puede producir una seÃ±al vÃ¡lida en este ciclo.` };
+      if (value == null) return { error: `${node.name}.${port.label} no puede producir una señal válida en este ciclo.` };
       const width = resolveWidth(node, port.id, moduleDefinitions);
       const maxValue = width === 32 ? 0xffffffff : (2 ** width) - 1;
       if (!Number.isInteger(value) || value < 0 || value > maxValue) {
@@ -1237,18 +1237,18 @@ export function stepCircuit(graph, program, runtime) {
     return wire ? values.get(portKey(wire.from, wire.fromPort)) ?? null : null;
   };
   const nextPc = sinkValue(roles.pc, "next");
-  if (nextPc == null) return { error: `No llega una seÃ±al al PC.siguiente PC desde ${formatAddress(runtime.pc)}. Revisa la ruta de selecciÃ³n del siguiente PC.` };
+  if (nextPc == null) return { error: `No llega una señal al PC.siguiente PC desde ${formatAddress(runtime.pc)}. Revisa la ruta de selección del siguiente PC.` };
   const regWrite = sinkValue(roles.registerFile, "regWrite");
-  if (regWrite == null) return { error: "La entrada Banco de registros.RegWrite no recibe seÃ±al." };
+  if (regWrite == null) return { error: "La entrada Banco de registros.RegWrite no recibe señal." };
   const memWrite = sinkValue(roles.dataMemory, "memWrite");
-  if (memWrite == null) return { error: "La entrada Memoria de datos.MemWrite no recibe seÃ±al." };
+  if (memWrite == null) return { error: "La entrada Memoria de datos.MemWrite no recibe señal." };
 
   let registerWrite = null;
   const registers = [...runtime.registers];
   if (regWrite === 1) {
     const destination = sinkValue(roles.registerFile, "writeRegister");
     const value = sinkValue(roles.registerFile, "writeData");
-    if (destination == null || value == null) return { error: "El banco de registros debe recibir el registro y el dato de escritura cuando RegWrite estÃ¡ activo." };
+    if (destination == null || value == null) return { error: "El banco de registros debe recibir el registro y el dato de escritura cuando RegWrite está activo." };
     if ((destination & 31) !== 0) {
       registers[destination & 31] = u32(value);
       registerWrite = { register: destination & 31, value: u32(value) };
@@ -1260,12 +1260,12 @@ export function stepCircuit(graph, program, runtime) {
   const memoryRead = sinkValue(roles.dataMemory, "memRead");
   const memoryAddress = sinkValue(roles.dataMemory, "address");
   if ((memWrite === 1 || memoryRead === 1) && memoryAddress != null && (memoryAddress & 3) !== 0) {
-    return { error: `DirecciÃ³n desalineada ${formatAddress(memoryAddress)}: lw y sw necesitan mÃºltiplos de 4.` };
+    return { error: `Dirección desalineada ${formatAddress(memoryAddress)}: lw y sw necesitan múltiplos de 4.` };
   }
   if (memWrite === 1) {
     const address = sinkValue(roles.dataMemory, "address");
     const value = sinkValue(roles.dataMemory, "writeData");
-    if (address == null || value == null) return { error: "La memoria necesita direcciÃ³n y dato cuando MemWrite estÃ¡ activo." };
+    if (address == null || value == null) return { error: "La memoria necesita dirección y dato cuando MemWrite está activo." };
     memory[u32(address)] = u32(value);
     memoryWrite = { address: u32(address), value: u32(value) };
   }
@@ -1295,11 +1295,11 @@ export function stepCircuit(graph, program, runtime) {
 }
 
 export function signalText(value, width = 32) {
-  if (value === null || value === undefined) return "sin seÃ±al";
+  if (value === null || value === undefined) return "sin señal";
   const numeric = u32(value);
-  if (width === 1) return numeric ? "1 Â· activa" : "0 Â· inactiva";
+  if (width === 1) return numeric ? "1 · activa" : "0 · inactiva";
   const hexDigits = Math.max(1, Math.ceil(width / 4));
-  return `${numeric | 0} Â· 0x${numeric.toString(16).padStart(hexDigits, "0")}`;
+  return `${numeric | 0} · 0x${numeric.toString(16).padStart(hexDigits, "0")}`;
 }
 
 export function registerName(index) {

@@ -13,7 +13,7 @@ const BOUNDARY_HEAD = 38;
 const BOUNDARY_ROW = 30;
 const ELEMENT_HEAD = 43;
 const ELEMENT_ROW = 22;
-const EMPTY_SIGNAL = "sin seÃ±al";
+const EMPTY_SIGNAL = "sin señal";
 
 function widthValue(width, node) {
   return width === "config" ? Number(node?.config?.width || 32) : width;
@@ -40,7 +40,7 @@ function getPortLabel(elements, endpoint, boundary) {
   }
   const element = elements.find((item) => item.id === parts.elementId);
   const port = [...(element?.inputs || []), ...(element?.outputs || [])].find((item) => item.id === parts.portId);
-  return (element?.name || parts.elementId) + " Â· " + (port?.label || parts.portId);
+  return (element?.name || parts.elementId) + " · " + (port?.label || parts.portId);
 }
 
 function InternalElement({ item, values, selected, onSelect, node }) {
@@ -57,7 +57,7 @@ function InternalElement({ item, values, selected, onSelect, node }) {
       className={"internal-element" + (selected ? " is-selected" : "") + (hasSignal ? " is-active" : "")}
       style={{ left: item.x, top: item.y, width: item.width || 190, height }}
       onClick={() => onSelect(detail)}
-      aria-label={item.name + (hasSignal ? ", recibe seÃ±ales" : ", sin seÃ±al disponible")}
+      aria-label={item.name + (hasSignal ? ", recibe señales" : ", sin señal disponible")}
     >
       <span className="internal-element-heading">
         <ComponentSymbol
@@ -149,7 +149,7 @@ function InternalCanvas({ node, model, boundary, values, selection, onSelect }) 
     const y = item.y + ELEMENT_HEAD + Math.max(0, index) * ELEMENT_ROW + ELEMENT_ROW / 2;
     return { x: item.x + (isInput ? 0 : item.width || 190), y };
   };
-  const linkName = (link) => getPortLabel(model.definition.elements, link.from, boundary) + " â†’ " + getPortLabel(model.definition.elements, link.to, boundary);
+  const linkName = (link) => getPortLabel(model.definition.elements, link.from, boundary) + " → " + getPortLabel(model.definition.elements, link.to, boundary);
   const paths = values.links.map((link) => {
     const start = getPosition(link.from, "from");
     const end = getPosition(link.to, "to");
@@ -220,7 +220,7 @@ function PortSignalList({ title, ports }) {
 }
 
 function StateRows({ rows }) {
-  if (!rows.length) return <p className="internal-no-state">TodavÃ­a no hay celdas de estado disponibles.</p>;
+  if (!rows.length) return <p className="internal-no-state">Todavía no hay celdas de estado disponibles.</p>;
   return (
     <div className="internal-state-table">
       {rows.map((row) => (
@@ -240,13 +240,13 @@ function SelectionDetails({ node, selection, values, runtime, signals }) {
   const link = selection?.kind === "wire" ? values.links.find((wire) => wire.id === selection.id) : null;
   if (link) {
     const boundary = getComponentBoundary(node, signals);
-    const label = getPortLabel(values.definition.elements, link.from, boundary) + " â†’ " + getPortLabel(values.definition.elements, link.to, boundary);
+    const label = getPortLabel(values.definition.elements, link.from, boundary) + " → " + getPortLabel(values.definition.elements, link.to, boundary);
     return (
       <div className="internal-selection-detail">
-        <span className="eyebrow">CONEXIÃ“N INTERNA</span>
+        <span className="eyebrow">CONEXIÓN INTERNA</span>
         <h3>{label}</h3>
-        <p>Transporta una seÃ±al desde su origen hacia el puerto de destino.</p>
-        <PortSignalList title="SeÃ±al" ports={[{ id: link.id, label: link.name, width: link.width, value: link.value }]} />
+        <p>Transporta una señal desde su origen hacia el puerto de destino.</p>
+        <PortSignalList title="Señal" ports={[{ id: link.id, label: link.name, width: link.width, value: link.value }]} />
       </div>
     );
   }
@@ -315,7 +315,7 @@ export function InternalComponentView({ node, signals, runtime, onSelect }) {
     <section className="internal-component-view" aria-label={"Vista interna de " + (node.name || definition.title)}>
       <header className="internal-view-header">
         <div>
-          <span className="eyebrow">VISTA INTERNA Â· ESQUEMA FUNCIONAL</span>
+          <span className="eyebrow">VISTA INTERNA · ESQUEMA FUNCIONAL</span>
           <h2>{node.name || definition.title}</h2>
           <p>{definition.purpose}</p>
           {nodeInfo.instructions && <p className="internal-view-instructions">{nodeInfo.instructions}</p>}
@@ -325,19 +325,19 @@ export function InternalComponentView({ node, signals, runtime, onSelect }) {
         </span>
       </header>
       <div className="internal-frontier">
-        <PortSignalList title="Frontera Â· entradas" ports={boundary.inputs} />
-        <PortSignalList title="Frontera Â· salidas" ports={boundary.outputs} />
+        <PortSignalList title="Frontera · entradas" ports={boundary.inputs} />
+        <PortSignalList title="Frontera · salidas" ports={boundary.outputs} />
       </div>
-      <p className="internal-view-honesty">Esquema lÃ³gico para aprendizaje; resume una implementaciÃ³n funcional y no representa transistores ni una Ãºnica implementaciÃ³n fÃ­sica posible. Los valores â€œsin seÃ±alâ€ indican que el ciclo no entregÃ³ un dato disponible.</p>
+      <p className="internal-view-honesty">Esquema lógico para aprendizaje; resume una implementación funcional y no representa transistores ni una única implementación física posible. Los valores “sin señal” indican que el ciclo no entregó un dato disponible.</p>
       <div className="internal-view-layout">
         <section className="internal-diagram-panel" aria-label="Diagrama interno seleccionable">
           <div className="internal-diagram-heading">
-            <div><span className="eyebrow">CIRCUITO</span><h3>DescomposiciÃ³n funcional</h3></div>
-            <span className="internal-diagram-legend"><i className="internal-legend-live" /> seÃ±al disponible</span>
+            <div><span className="eyebrow">CIRCUITO</span><h3>Descomposición funcional</h3></div>
+            <span className="internal-diagram-legend"><i className="internal-legend-live" /> señal disponible</span>
           </div>
           <InternalCanvas node={node} model={values} boundary={boundary} values={values} selection={selection} onSelect={select} />
         </section>
-        <aside className="internal-inspector" aria-live="polite" aria-label="InformaciÃ³n del elemento interno seleccionado">
+        <aside className="internal-inspector" aria-live="polite" aria-label="Información del elemento interno seleccionado">
           <SelectionDetails node={node} selection={selection} values={values} runtime={runtime} signals={signals} />
         </aside>
       </div>

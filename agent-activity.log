@@ -115,4 +115,7 @@ Resultado: publicación bloqueada, sin SHA nuevo ni URL de commit verificable. N
 Estado remoto observado en GitHub: main tenía el commit más reciente 66124009e04943f7417cac6cd00f0ed8e403f11e; el repositorio reporta permiso push=true.
 La llamada mcp__codex_apps__github_create_blob para SPECS.md se bloqueó antes de ejecución con el mensaje exacto: MCP tool approval via request_user_input requires the root thread. Ask the parent agent to handle this request. Do not retry the blocked action until the parent confirms the blocker is resolved.
 No se creó blob, árbol, commit ni se movió la referencia remota. No es un 403. Detuve los intentos y escalé el bloqueo a Cerebro.
+2026-12-24 17:44:14 UTC — D2-PUB-03: Cerebro confirmó la publicación de Fase 2 con Docker activo (contenedor mips32-mips32-1; puerto 8080).
+Commit final: 9176ef44beeac2ecd4f6216858cdf821e9c0ddda — https://github.com/fabiohernandez2001/mips32-didactico/commit/9176ef44beeac2ecd4f6216858cdf821e9c0ddda
+Cerebro confirmó la verificación de SPECS.md en UTF-8 en el commit remoto. Este registro es append-only; aquí no se volvió a publicar.
 
